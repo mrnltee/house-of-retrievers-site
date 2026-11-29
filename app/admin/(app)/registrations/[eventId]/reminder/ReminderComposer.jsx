@@ -6,6 +6,7 @@ import { usePreviewQr } from "../../../emails/usePreviewQr";
 import { sendEventReminders, sendEventReminderTest } from "../../../../reminderActions";
 import ConfirmButton from "../../../ConfirmButton";
 import RichTextField from "../../../emails/RichTextField";
+import AlignField from "../../../emails/AlignField";
 
 const when = (iso) => new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Manila" });
 
@@ -14,7 +15,7 @@ const when = (iso) => new Date(iso).toLocaleString("en-PH", { month: "short", da
  * send only), tick who gets it, preview it as the first person ticked, then send.
  */
 export default function ReminderComposer({ eventId, event, recipients, preselected, initial, defaults, usingSaved, mine = [], newHref, variables, frame = null, max, testTo, templateHref }) {
-  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT });
+  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT, align: src.align === "left" ? "left" : "center" });
   const [fields, setFields] = useState(() => startFields(initial));
   const richRefs = { message: useRef(null), details: useRef(null) };
   const eligible = recipients.filter((r) => r.eligible);
@@ -80,6 +81,7 @@ export default function ReminderComposer({ eventId, event, recipients, preselect
             <small>Your own reminder templates. <a href={newHref}>Write a new one</a></small>
           </label>
           {field("subject", "Subject", "The line people see in their inbox")}
+          <AlignField value={fields.align} onChange={(v) => setFields((f) => ({ ...f, align: v }))} />
           {field("greeting", "Greeting", "Optional, above the heading, e.g. Hi {{first_name}},")}
           {field("heading", "Heading", "The big serif line")}
           {unknown.length > 0 && (
