@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applicationReceived, firstName, rsvpConfirmed, welcomeMember } from "./emailTemplates.mjs";
+import { applicationReceived, eventReminder, firstName, rsvpConfirmed, unknownVariables, welcomeMember } from "./emailTemplates.mjs";
 
 test("first names and escaping", () => {
   assert.equal(firstName("  Cybelle Latagan "), "Cybelle");
@@ -110,4 +110,19 @@ test("a changed ticket gets its own payment request, naming the new ticket and r
   assert.match(mail.text, /replaces the payment details we sent before/);
   assert.match(mail.text, /by Sat, Oct 18/);
   assert.doesNotMatch(mail.text, /ran out/);
+});
+
+test("reminder heading names the furbabies when there are any, and nothing dangles when there aren't", () => {
+  const event = { title: "Golden Beginning", date: "2026-11-30", startTime: "15:00", venue: "Novotel", city: "Quezon City" };
+  const heading = (furbaby, custom = null) => eventReminder({ name: "Sheryl Luteria", furbaby, event, passUrl: "#", code: "7KQ2MPX4RT", custom }).html.match(/See you soon, [^<]*/)?.[0];
+  assert.equal(heading("Kaido"), "See you soon, Sheryl &amp; Kaido.");
+  assert.equal(heading("Kaido, Mochi"), "See you soon, Sheryl, Kaido &amp; Mochi.");
+  assert.equal(heading(""), "See you soon, Sheryl.");
+  const own = { heading: "See you soon, {{first_name}} & {{furbaby_name}}!" };
+  assert.equal(heading("", own), "See you soon, Sheryl!");
+  assert.equal(heading("Kaido and Mochi", own), "See you soon, Sheryl &amp; Kaido and Mochi!");
+  const msg = (furbaby) => eventReminder({ name: "Sheryl", furbaby, event, passUrl: "#", custom: { message: "Bring water for {{furbaby_name}}. Come with {{furbaby_name}} early." } }).text;
+  assert.match(msg("Kaido"), /Bring water for Kaido\. Come with Kaido early\./);
+  assert.match(msg(""), /Bring water for \. Come early\./);
+  assert.deepEqual(unknownVariables("event-reminder", { heading: "{{name_with_furbaby}} {{furbaby_name}} {{furbaby}}" }), ["furbaby"]);
 });
