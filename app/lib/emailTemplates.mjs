@@ -11,6 +11,7 @@ import { HOME_URL } from "./siteSeo.mjs";
 import { EVENTS_URL } from "./eventsHost.mjs";
 import { formatWhen } from "./share.mjs";
 import { paymentNotice } from "./eventPayments.mjs";
+import { splitFurbabyNames } from "./attendeeNames.mjs";
 
 const ORG = "The House of Retrievers’ Society, Inc.";
 /**
@@ -191,7 +192,8 @@ export function applyEmailFrame(mail, frame) {
 export const TEMPLATE_VARIABLES = {
   first_name: "First name, e.g. Juan",
   full_name: "Full name, e.g. Juan dela Cruz",
-  furbaby_name: "Their dog's name from the Join form (blank if none)",
+  furbaby_name: "Their furbaby's name, e.g. Mochi, or Mochi and Kaido (blank if none)",
+  name_with_furbaby: "First name with their furbabies, e.g. Juan & Mochi, or just Juan when they have none",
   organization: "Their organization from the Join form (blank if none)",
   role: "member, volunteer, partner or sponsor",
   member_no: "Their number, e.g. HOR-26-0001 for a member or HORV-26-0001 for a volunteer (once Active)",
@@ -218,7 +220,7 @@ const received = (kind, role, extraVar) => ({
   footnote: RECEIVED_FOOTNOTE,
 });
 
-const EVENT_VARIABLES = ["first_name", "full_name", "event_title", "event_date", "event_venue"];
+const EVENT_VARIABLES = ["first_name", "full_name", "furbaby_name", "name_with_furbaby", "event_title", "event_date", "event_venue"];
 const EVENT_DEFAULTS = {
   subject: "You're going: {{event_title}}",
   greeting: "",
@@ -229,7 +231,7 @@ const EVENT_DEFAULTS = {
 const REMINDER_DEFAULTS = {
   subject: "Reminder: {{event_title}}",
   greeting: "",
-  heading: "See you soon, {{first_name}}.",
+  heading: "See you soon, {{name_with_furbaby}}.",
   message: "A friendly reminder that **{{event_title}}** is coming up. We can't wait to see you there.\n\nA few things to remember:\n\u2022 Show your QR pass below at the door (a screenshot works too).\n\u2022 Please arrive a little early so check-in is quick.",
 };
 
@@ -369,9 +371,31 @@ export function unknownVariables(ref, fields) {
   return [...found];
 }
 
+/**
+ * With no furbaby, "{{first_name}} & {{furbaby_name}}" (or "and" / "with")
+ * reads "Sheryl" instead of "Sheryl & ".
+ */
+function dropEmptyFurbaby(text, vars) {
+  if (vars.furbaby_name) return String(text || "");
+  return String(text || "").replace(/[ \t]*(?:&|\band\b|\bwith\b)[ \t]*\{\{\s*furbaby_name\s*\}\}/gi, "");
+}
+
 /** Plain text with {{variables}} filled in. */
 function fillPlain(text, vars) {
-  return String(text || "").replace(VAR_RE, (_, name) => String(vars[name] ?? ""));
+  return dropEmptyFurbaby(text, vars).replace(VAR_RE, (_, name) => String(vars[name] ?? ""));
+}
+
+/** "Mochi", "Mochi and Kaido", "Mochi, Kaido and Pao". */
+function furbabyList(line) {
+  const names = splitFurbabyNames(line);
+  return names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+}
+
+/** "Juan", "Juan & Mochi", "Juan, Mochi & Kaido". */
+function nameWithFurbaby(first, line) {
+  const names = splitFurbabyNames(line);
+  if (!names.length) return first;
+  return `${[first, ...names.slice(0, -1)].join(", ")} & ${names[names.length - 1]}`;
 }
 
 /**
@@ -380,7 +404,7 @@ function fillPlain(text, vars) {
  * filled after escaping, so a name can never inject markup.
  */
 function messageParagraphs(text, vars) {
-  return String(text || "")
+  return dropEmptyFurbaby(text, vars)
     .replace(/\r\n?/g, "\n")
     .split(/\n{2,}/)
     .map((para) => para.trim())
@@ -403,7 +427,8 @@ function variablesFor(person = {}) {
   return {
     first_name: firstName(person.name),
     full_name: String(person.name || "").trim() || "there",
-    furbaby_name: String(person.furbaby || "").trim(),
+    furbaby_name: furbabyList(person.furbaby),
+    name_with_furbaby: nameWithFurbaby(firstName(person.name), person.furbaby),
     organization: String(person.organization || "").trim(),
     role: ROLES[person.kind] || "member",
     member_no: person.memberNo || "",
@@ -592,11 +617,11 @@ export const passQrImage = (code, comp = null) => {
  * or the default; the QR picture, pass button and fixed lines are added.
  * The waitlist note is fixed.
  */
-export function rsvpConfirmed({ name, event, status, passUrl, code = "", comp = null, paidLine = "", consentRequired = false, custom = null, ref = "rsvp-confirmed" }) {
+export function rsvpConfirmed({ name, furbaby = "", event, status, passUrl, code = "", comp = null, paidLine = "", consentRequired = false, custom = null, ref = "rsvp-confirmed" }) {
   const waitlist = status === "waitlist";
   const after = ["Can't make it after all? Reply to this email so someone else can have the spot."];
   if (!waitlist) {
-    return renderTemplate(ref, custom, { name, event }, {
+    return renderTemplate(ref, custom, { name, furbaby, event }, {
       paragraphs: [
         ...(paidLine ? [`We matched your payment (${esc(paidLine)}). Thank you!`] : []),
         ...(consentRequired ? ["Please review and acknowledge the event guidelines before viewing your QR pass."] : []),
@@ -625,8 +650,8 @@ export function rsvpConfirmed({ name, event, status, passUrl, code = "", comp = 
  * event box, the check-in QR and the pass button, like the pass email. With an
  * acknowledgement to complete first, the button goes there and the QR waits.
  */
-export function eventReminder({ name, event, passUrl, code = "", comp = null, consentRequired = false, custom = null }) {
-  return renderTemplate("event-reminder", custom, { name, event }, {
+export function eventReminder({ name, furbaby = "", event, passUrl, code = "", comp = null, consentRequired = false, custom = null }) {
+  return renderTemplate("event-reminder", custom, { name, furbaby, event }, {
     paragraphs: consentRequired ? ["Please review and acknowledge the event guidelines before viewing your QR pass."] : [],
     image: code && !consentRequired ? passQrImage(code, comp) : undefined,
     button: { label: consentRequired ? "Review and acknowledge" : "Open my pass", href: passUrl },

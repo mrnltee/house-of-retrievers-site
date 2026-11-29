@@ -100,6 +100,7 @@ export async function sendEventReminderTest(data) {
     const fields = await readFields(data, back);
     const mail = eventReminder({
       name: SAMPLE_PERSON.name,
+      furbaby: SAMPLE_PERSON.furbaby,
       event: { title: event.title, date: String(event.date).slice(0, 10), startTime: event.start_time || undefined, endTime: event.end_time || undefined, allDay: Boolean(event.all_day), venue: event.venue, city: event.city },
       passUrl: "https://events.houseofretrieversph.org/",
       code: "7KQ2MPX4RT",

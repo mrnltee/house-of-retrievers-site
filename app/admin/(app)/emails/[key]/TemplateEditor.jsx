@@ -6,6 +6,7 @@ import { OWN_TEMPLATE_BLANKS, OWN_TEMPLATE_SAMPLE, ownTemplateSample } from "../
 import { resetEmailTemplate, saveEmailTemplate, sendTestEmail } from "../../../emailActions";
 import ConfirmButton from "../../ConfirmButton";
 import RichTextField from "../RichTextField";
+import { usePreviewQr } from "../usePreviewQr";
 
 const PASS = { button: { label: "Open my pass", href: "#" }, image: passQrImage("7KQ2MPX4RT") };
 
@@ -27,7 +28,11 @@ export default function TemplateEditor({ templateKey, customId, kind, name: init
   const richRefs = { message: useRef(null), details: useRef(null) };
   const [width, setWidth] = useState("phone");
   const last = useRef({ name: "message", el: null });
-  const mail = useMemo(() => applyEmailFrame(letter ? letterCoverEmail({ ...ownTemplateSample(fields), attached: false }) : renderTemplate(ref, fields, SAMPLE_PERSON, event ? PASS : {}), frame), [ref, event, letter, fields, frame]);
+  const previewQr = usePreviewQr("7KQ2MPX4RT");
+  const mail = useMemo(() => {
+    const m = applyEmailFrame(letter ? letterCoverEmail({ ...ownTemplateSample(fields), attached: false }) : renderTemplate(ref, fields, SAMPLE_PERSON, event ? PASS : {}), frame);
+    return { ...m, html: previewQr(m.html) };
+  }, [ref, event, letter, fields, frame, previewQr]);
   const changed = name !== initialName || JSON.stringify(fields) !== JSON.stringify(startFields(initial));
 
   const set = (name) => (e) => {

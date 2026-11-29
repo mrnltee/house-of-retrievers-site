@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { applyEmailFrame, EVENT_DETAILS_DEFAULT, eventReminder, TEMPLATE_LIMITS } from "../../../../../lib/emailTemplates.mjs";
+import { applyEmailFrame, EVENT_DETAILS_DEFAULT, eventReminder, TEMPLATE_LIMITS, unknownVariables } from "../../../../../lib/emailTemplates.mjs";
+import { usePreviewQr } from "../../../emails/usePreviewQr";
 import { sendEventReminders, sendEventReminderTest } from "../../../../reminderActions";
 import ConfirmButton from "../../../ConfirmButton";
 import RichTextField from "../../../emails/RichTextField";
@@ -22,10 +23,12 @@ export default function ReminderComposer({ eventId, event, recipients, preselect
   const last = useRef({ name: "message", el: null });
 
   const first = recipients.find((r) => ticked.has(r.id));
-  const mail = useMemo(
-    () => applyEmailFrame(eventReminder({ name: first?.name || "Juan dela Cruz", event, passUrl: "#", code: "7KQ2MPX4RT", custom: fields }), frame),
-    [first, event, fields, frame],
-  );
+  const previewQr = usePreviewQr("7KQ2MPX4RT");
+  const mail = useMemo(() => {
+    const m = applyEmailFrame(eventReminder({ name: first?.name || "Juan dela Cruz", furbaby: first ? first.furbaby : "Mochi", event, passUrl: "#", code: "7KQ2MPX4RT", custom: fields }), frame);
+    return { ...m, html: previewQr(m.html) };
+  }, [first, event, fields, frame, previewQr]);
+  const unknown = unknownVariables("event-reminder", fields);
   const changed = JSON.stringify(fields) !== JSON.stringify(startFields(initial));
   const again = recipients.filter((r) => ticked.has(r.id) && r.lastReminded);
   const count = ticked.size;
@@ -79,6 +82,11 @@ export default function ReminderComposer({ eventId, event, recipients, preselect
           {field("subject", "Subject", "The line people see in their inbox")}
           {field("greeting", "Greeting", "Optional, above the heading, e.g. Hi {{first_name}},")}
           {field("heading", "Heading", "The big serif line")}
+          {unknown.length > 0 && (
+            <p className="small danger-text" role="alert" style={{ margin: 0 }}>
+              {unknown.map((v) => `{{${v}}}`).join(", ")} {unknown.length === 1 ? "isn't a variable" : "aren't variables"}, so it shows as nothing. Pick one from Variables below{unknown.includes("furbaby") ? ", e.g. {{furbaby_name}} or {{name_with_furbaby}}" : ""}.
+            </p>
+          )}
           <RichTextField ref={richRefs.details} name="details" label="Event details" hint="The box under the heading. Remove the text to leave it out."
             value={fields.details} onChange={(v) => setFields((f) => ({ ...f, details: v }))} onFocus={() => { last.current = { name: "details", el: null }; }} minHeight={90} />
           <RichTextField ref={richRefs.message} name="message" label="Message / guidelines" hint="Type it as it will look. Select words to make them bold or a link."
