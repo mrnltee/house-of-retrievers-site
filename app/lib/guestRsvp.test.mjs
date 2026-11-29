@@ -60,3 +60,9 @@ test("organizers' family and complimentary guests join the RSVP list as a compli
   assert.equal(categoryForSpecification("Organizer's Family / Relative"), "family");
   assert.equal(compTypeForGuest({ category: "family" }), "guest");
 });
+
+test("corporate sponsors invited as guests join the RSVP list as a complimentary VIP", async () => {
+  const { categoryForSpecification } = await import("./contacts.mjs");
+  assert.equal(categoryForSpecification("Corporate Sponsor"), "corporate");
+  assert.equal(compTypeForGuest({ category: "corporate" }), "vip");
+});

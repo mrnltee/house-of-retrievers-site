@@ -3,8 +3,8 @@
  * is guestRsvpStore.js.
  */
 
-/** Which complimentary type a guest gets: VIP for guests of honor, celebrities and VIP furparents, else Guest. */
-const VIP_CATEGORIES = new Set(["politician", "celebrity", "vip"]);
+/** Which complimentary type a guest gets: VIP for guests of honor, celebrities, corporate sponsors and VIP furparents, else Guest. */
+const VIP_CATEGORIES = new Set(["politician", "celebrity", "vip", "corporate"]);
 export function compTypeForGuest(guest = {}) {
   if (guest.category === "organizer") return "organizer";
   if (VIP_CATEGORIES.has(guest.category)) return "vip";
