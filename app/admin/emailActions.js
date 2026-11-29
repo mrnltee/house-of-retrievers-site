@@ -6,7 +6,7 @@ import { logActivity } from "../lib/admin/log";
 import { sendEmail } from "../lib/email";
 import { forgetEmailFrame, loadEmailFrame } from "../lib/emailSettings";
 import { OWN_TEMPLATE_SAMPLE, hasOwnEmailPlaceholder, ownTemplateSample } from "../lib/letters.mjs";
-import { cleanEmailFrame, letterCoverEmail, applyEmailFrame, CUSTOM_KINDS, EDITABLE_TEMPLATES, SAMPLE_PERSON, TEMPLATE_LIMITS, passQrImage, renderTemplate, templateDef, unknownVariables } from "../lib/emailTemplates.mjs";
+import { cleanEmailFrame, letterCoverEmail, applyEmailFrame, CUSTOM_KINDS, EDITABLE_TEMPLATES, SAMPLE_PERSON, TEMPLATE_LIMITS, passQrImage, renderTemplate, templateDef, textAlign, unknownVariables } from "../lib/emailTemplates.mjs";
 
 const form = (data, key) => {
   const value = data.get(key);
@@ -52,7 +52,7 @@ async function readFields(data, t) {
   };
   // The event box only exists on event emails; an older open tab that didn't send it leaves the saved one alone.
   if (templateDef(t.ref)?.event && data.has("details")) fields.details = form(data, "details").replace(/\r\n?/g, "\n").trim();
-  if (data.has("align")) fields.align = form(data, "align") === "left" ? "left" : "center";
+  if (data.has("align")) fields.align = textAlign(form(data, "align"));
   // Own email templates (letter fill-ins, no greeting or heading): subject and message only.
   if (templateDef(t.ref)?.letter) {
     fields.greeting = "";

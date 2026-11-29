@@ -24,7 +24,7 @@ export default function TemplateEditor({ templateKey, customId, kind, name: init
   const letter = Boolean(templateDef(ref)?.letter);
   const event = ref === "rsvp-confirmed" || ref === "custom:event" || ref === "custom:reminder" || ref === "event-reminder";
   const [name, setName] = useState(initialName);
-  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", ...(letter ? {} : { align: src.align === "left" ? "left" : "center" }), ...(event ? { details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT } : {}) });
+  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", ...(letter ? {} : { align: src.align || templateDef(ref)?.defaults?.align || "center" }), ...(event ? { details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT } : {}) });
   const [fields, setFields] = useState(() => startFields(initial));
   const richRefs = { message: useRef(null), details: useRef(null) };
   const [width, setWidth] = useState("phone");
