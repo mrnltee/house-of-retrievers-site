@@ -10,7 +10,7 @@ import { guestFollowUpLink, guestInviteLetter, guestMessageBase, guestRowLinks }
 import { INTRO_MAX, ROLE_MAX, SPEAKER_ROLES } from "../../../../../lib/eventSpeakers.mjs";
 import { groupLetters, listLetters } from "../../../../../lib/letterStore";
 import { refreshSends, sendsFor } from "../../../../../lib/letterSendsStore";
-import { addComingGuestsToRsvps, addGuestsToEvent, removeEventGuest, saveContact, saveEventGuest, saveGuestChanges } from "../../../../contactActions";
+import { addComingGuestsToRsvps, addGuestsToEvent, addGuestsToRsvp, removeEventGuest, saveContact, saveEventGuest, saveGuestChanges } from "../../../../contactActions";
 import { Flash, NotAllowed, PageHead, formatDay } from "../../../ui";
 import ImageField, { Avatar } from "../../../ImageField";
 import ConfirmButton from "../../../ConfirmButton";
@@ -23,7 +23,8 @@ import SelectAll from "../brands/SelectAll";
 import { ReplyPicker, StagedSwitch, TrackerChanges } from "../brands/TrackerChanges";
 import Icon from "../../../../../components/Icon";
 import { compLabel } from "../../../../../lib/compTickets.mjs";
-import { compTypeForGuest } from "../../../../../lib/guestRsvp.mjs";
+import { compTypeForGuest, nameKey, rsvpMatch } from "../../../../../lib/guestRsvp.mjs";
+import RsvpBulkAdd from "./RsvpBulkAdd";
 import HowTo from "../../../HowTo";
 import { GUEST_GUIDES } from "../../../../../lib/admin/howToGuides.mjs";
 
@@ -58,7 +59,8 @@ export default async function EventGuestsPage({ params, searchParams }) {
   const base = await adminBase();
   const canEdit = can(admin, "guests:edit");
   const canSend = canEdit && can(admin, "letters:edit");
-  const [guests, others, letters, chosen] = await Promise.all([
+  const canPick = canSend || canEdit;
+  const [guests, others, letters, chosen, regs] = await Promise.all([
     sql(`SELECT c.*, eg.reply, eg.notes AS event_notes, eg.show_on_site, eg.public_role, eg.public_intro, eg.public_photo, eg.public_link,
            reg.id AS rsvp_id, reg.comp_type AS rsvp_comp, reg.checked_in_at AS rsvp_checked_in,
            (reg.id IS NOT NULL AND reg.deleted_at IS NULL AND reg.status <> 'cancelled') AS on_rsvps
@@ -68,7 +70,13 @@ export default async function EventGuestsPage({ params, searchParams }) {
           AND NOT EXISTS (SELECT 1 FROM event_guests eg WHERE eg.event_id = $1 AND eg.contact_id = c.id) ORDER BY lower(name)`, [event.id]),
     listLetters(),
     groupLetters(),
+    sql(`SELECT id, name, email, comp_type, ticket_label, fee_status, checked_in_at FROM registrations
+          WHERE event_id = $1 AND deleted_at IS NULL AND status <> 'cancelled'`, [event.id]),
   ]);
+  // RSVP list column (owner, 2026-11-29): each guest matched against the event's actual registrations.
+  const linkedIds = new Set(guests.filter((g) => g.on_rsvps).map((g) => g.rsvp_id));
+  const matchOf = new Map(guests.map((g) => [g.id, rsvpMatch(g, regs, new Set([...linkedIds].filter((id) => id !== g.rsvp_id)))]));
+  const onRsvpCount = [...matchOf.values()].filter((m) => m.reg).length;
   const refs = guests.map((g) => `contact:${g.id}`);
   await refreshSends(refs);
   const sends = await sendsFor(refs, { eventId: event.id });
@@ -93,7 +101,37 @@ export default async function EventGuestsPage({ params, searchParams }) {
     .map(([key, label]) => [key, label, guests.filter((g) => groupKey(g) === key).length])
     .filter(([, , n]) => n > 0);
   const categoryLabel = (key) => categoryOf(key)?.label || "Other";
-  const searchText = (r) => [r.name, r.organization, r.specification, categoryLabel(r.category), r.email, r.rep_name, r.rep_email, guestReply(r.reply), r.public_role, ...sendsOf(r).slice(0, 1).flatMap((x) => [letterName(x.letter_key), x.status])].filter(Boolean).join(" ");
+  const rsvpText = (r) => (matchOf.get(r.id)?.reg ? "On the RSVP list" : "Not on the RSVP list");
+  const searchText = (r) => [rsvpText(r), r.name, r.organization, r.specification, categoryLabel(r.category), r.email, r.rep_name, r.rep_email, guestReply(r.reply), r.public_role, ...sendsOf(r).slice(0, 1).flatMap((x) => [letterName(x.letter_key), x.status])].filter(Boolean).join(" ");
+
+  const regLabel = (reg) => (reg.comp_type ? `${compLabel(reg.comp_type)} · Complimentary` : reg.ticket_label || "Registered");
+  /** The RSVP list cell: who they are on the list (linked, or matched by name / email), else Add to RSVP. */
+  function rsvpCell(r) {
+    const { by, reg } = matchOf.get(r.id) || {};
+    const addForm = (label, cls) => canEdit && (
+      <form action={addGuestsToRsvp} className="rsvp-add">
+        <input type="hidden" name="event" value={event.id} />
+        <input type="hidden" name="contact" value={r.id} />
+        <ConfirmButton className={`btn small ${cls}`} title={by === "none" ? `Add ${r.name} to the RSVP list?` : `Link ${r.name} to their RSVP?`} yes={by === "none" ? "Yes, add them" : "Yes, link them"}
+          items={[
+            ...(r.reply !== "yes" ? [`Their reply changes to Coming`] : []),
+            by === "none"
+              ? `They're added once as a complimentary ${compLabel(compTypeForGuest(r))}: no fee, outside capacity`
+              : `They're linked to ${reg.name}'s registration, not added twice`,
+            "Nothing is emailed",
+          ]}>{label}</ConfirmButton>
+      </form>
+    );
+    if (!reg) return <><span className="chip">Not on the RSVP list</span>{addForm("Add to RSVP", "gold")}</>;
+    return (
+      <>
+        <span className="chip good">{reg.checked_in_at ? "Checked in" : "On the RSVP list"}</span>
+        <br /><a className="small" href={`${base}/registrations/${event.id}/r/${reg.id}`}>{nameKey(reg.name) === nameKey(r.name) ? regLabel(reg) : `As ${reg.name} · ${regLabel(reg)}`}</a>
+        {by === "email" && <><br /><span className="small muted">Matched by email</span></>}
+        {by !== "linked" && addForm("Link to this guest", "ghost")}
+      </>
+    );
+  }
 
   return (
     <>
@@ -158,25 +196,28 @@ export default async function EventGuestsPage({ params, searchParams }) {
             publicNote={`${onPage} shown on the event page. Guests appear there once they're Coming and their Event page switch is on.`}
           />
         )}
-        {canSend && guests.length > 0 && (
+        {canPick && guests.length > 0 && (
           <SelectionBar
-            hint="Tick guests to send one letter or message to several at once."
+            send={canSend}
+            hint={canSend ? "Tick guests to send one letter or message to several, or to add them to the RSVP list." : "Tick guests to add them to the RSVP list."}
             letterHref={`${base}/letters/${bulkLetter}`}
             letterName={letterName(bulkLetter)}
             ownLetterHref={`${base}/events/${event.id}/letters`}
             messageBase={guestMessageBase(base, event.id)}
-          />
+          >
+            <RsvpBulkAdd action={addGuestsToRsvp} eventId={event.id} />
+          </SelectionBar>
         )}
         <TrackerChanges on={canEdit} action={saveGuestChanges} eventId={event.id} keeps="notes, letters and event-page details" picks="replies and Event page switches" noun="guest">
         <div className="table-wrap tracker-table">
           <table className="stack-table">
-            <thead><tr>{canSend && <th>{guests.length > 0 ? <SelectAll label="Pick every guest showing" /> : <span className="sr-only">Pick</span>}</th>}<th>Guest</th><th>Contact</th><th>Letters</th><th>Their reply</th></tr></thead>
+            <thead><tr>{canPick && <th>{guests.length > 0 ? <SelectAll label="Pick every guest showing" /> : <span className="sr-only">Pick</span>}</th>}<th>Guest</th><th>Contact</th><th>Letters</th><th>Their reply</th><th>RSVP list <span className="small muted">· {onRsvpCount} of {guests.length}</span></th></tr></thead>
             <tbody id="tracker-rows">
               {sorted.map((r) => {
                 const links = guestRowLinks(base, event.id, r, inviteOf(r), { sent: wasSent(r) });
                 return (
                   <tr key={r.id} data-row="" data-group={groupKey(r)} data-reply={r.reply} data-sent={sendsOf(r).length ? "yes" : "no"} data-search={searchText(r)}>
-                    {canSend && <td className="st-pick"><input type="checkbox" form="tracker-send" name="to" value={`contact:${r.id}`} aria-label={`Pick ${r.name}`} /></td>}
+                    {canPick && <td className="st-pick"><input type="checkbox" form="tracker-send" name="to" value={`contact:${r.id}`} aria-label={`Pick ${r.name}`} /></td>}
                     <td className="strong st-1">
                       <span className="row-name"><Avatar photo={r.photo} logo={r.logo} name={r.name} /><span><a href={`${base}/guests/${r.id}?event=${event.id}`}>{r.name}</a>{(r.specification || r.organization) && <><br /><span className="small muted">{[r.specification, r.organization].filter(Boolean).join(" · ")}</span></>}<br /><span className="small muted guest-group">{categoryLabel(r.category)}</span></span></span>
                       {canEdit && (
@@ -223,17 +264,18 @@ export default async function EventGuestsPage({ params, searchParams }) {
                           key: k, label: guestReply(k), icon: REPLY_ICON[k], tone: replyTone[k],
                           notes: [...rsvpNote(r, k).map((n) => `${r.name}: ${n}`), ...(r.show_on_site ? [k === "yes" ? `${r.name} shows on the event page` : `${r.name} is taken off the event page until they're Coming`] : [])],
                         }))} />
-                      ) : <span className={`chip ${replyTone[r.reply]}`.trim()}>{guestReply(r.reply)}</span>}{r.on_rsvps && <><br /><a className="small" href={`${base}/registrations/${event.id}/r/${r.rsvp_id}`}>{r.rsvp_checked_in ? "Checked in" : "On the RSVP list"}{r.rsvp_comp ? ` · ${compLabel(r.rsvp_comp)}` : ""}</a></>}{canEdit ? (
+                      ) : <span className={`chip ${replyTone[r.reply]}`.trim()}>{guestReply(r.reply)}</span>}{canEdit ? (
                         <StagedSwitch row={r.id} name={r.name} saved={r.show_on_site} what="Event page"
                           onNotes={[`${r.name} shows under Speakers and special guests as ${(r.public_role || roleForSpecification(r.specification) || "Special guest")}, once they're Coming`, "Only their name, guest specification, role, short intro, page photo and link go on the page: never their email, phone or notes"]}
                           offNotes={[`${r.name} is taken off Speakers and special guests on the public event page`]}>
                           {r.show_on_site && <span className="small muted">{r.reply === "yes" ? `Shown as ${r.public_role || "Special guest"}` : r.reply === "no" ? "Not shown: can't make it" : "Shows once they're Coming"}</span>}
                         </StagedSwitch>
                       ) : r.show_on_site && <><br /><span className="small muted">{r.reply === "yes" ? `On the event page${r.public_role ? ` · ${r.public_role}` : ""}` : r.reply === "no" ? "Event page: not shown, can't make it" : "Event page: shows once they're Coming"}</span></>}</td>
+                    <td className="st-3 rsvp-cell" data-label="RSVP list">{rsvpCell(r)}</td>
                   </tr>
                 );
               })}
-              {guests.length === 0 && <tr><td colSpan={canSend ? 5 : 4} className="muted">No guests on this event yet.{canEdit && " Use + Add a guest at the top."}</td></tr>}
+              {guests.length === 0 && <tr><td colSpan={canPick ? 6 : 5} className="muted">No guests on this event yet.{canEdit && " Use + Add a guest at the top."}</td></tr>}
             </tbody>
           </table>
         </div>

@@ -9,7 +9,7 @@ const ticked = () => [...document.querySelectorAll("input[name='to'][form='track
  * "N selected · Review & send · Clear". The letter used is named here because
  * it only matters when sending (it can be switched in the send window).
  */
-export default function SelectionBar({ letterHref, letterName, ownLetterHref, hint = "Tick brands to send one letter to several at once.", letterNote = "", messageBase = "", ownLetterLabel = "make one for this event" }) {
+export default function SelectionBar({ letterHref, letterName, ownLetterHref, hint = "Tick brands to send one letter to several at once.", letterNote = "", messageBase = "", ownLetterLabel = "make one for this event", send = true, children = null }) {
   const [count, setCount] = useState(0);
   useEffect(() => {
     const update = () => setCount(ticked().length);
@@ -38,14 +38,15 @@ export default function SelectionBar({ letterHref, letterName, ownLetterHref, hi
       {count ? (
         <>
           <strong>{count} selected</strong>
-          <button type="submit" form="tracker-send" className="btn dark small" data-confirm="not-needed-read-only">Review &amp; send</button>
-          {messageBase && <button type="button" className="btn ghost small" data-confirm="not-needed-read-only" onClick={message}>Send a message</button>}
+          {send && <button type="submit" form="tracker-send" className="btn dark small" data-confirm="not-needed-read-only">Review &amp; send</button>}
+          {children}
+          {send && messageBase && <button type="button" className="btn ghost small" data-confirm="not-needed-read-only" onClick={message}>Send a message</button>}
           <button type="button" className="btn ghost small" data-confirm="not-needed-read-only" onClick={clear}>Clear</button>
         </>
       ) : (
         <span className="muted">{hint}</span>
       )}
-      <span className="selection-letter small muted">{letterNote ? <>{letterNote} · </> : null}Letter: <a href={letterHref}>{letterName}</a> · switch it in the send window or <a href={ownLetterHref}>{ownLetterLabel}</a></span>
+      {send && <span className="selection-letter small muted">{letterNote ? <>{letterNote} · </> : null}Letter: <a href={letterHref}>{letterName}</a> · switch it in the send window or <a href={ownLetterHref}>{ownLetterLabel}</a></span>}
     </div>
   );
 }

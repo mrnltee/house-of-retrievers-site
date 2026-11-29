@@ -32,3 +32,27 @@ export function rsvpChange({ reply, linked = null, made = false, sameName = null
   if (active(linked) && made && !linked.checked_in_at) return { op: "cancel", id: linked.id };
   return { op: "none" };
 }
+
+const emailKey = (email) => String(email || "").trim().toLowerCase();
+
+/**
+ * Which registration on the event's RSVP list is this guest (owner, 2026-11-29)? `regs` are the event's active
+ * registrations, `taken` the ids already linked to other guests. In order: the registration the tracker linked;
+ * one with the same name (case and spacing ignored); one with the guest's email, only when exactly one active
+ * registration has it (a household email can register several people). Returns { by: "linked" | "name" |
+ * "email" | "none", reg }.
+ */
+export function rsvpMatch(guest = {}, regs = [], taken = new Set()) {
+  const free = regs.filter((r) => !taken.has(r.id));
+  if (guest.rsvp_id && guest.on_rsvps) {
+    const reg = regs.find((r) => r.id === guest.rsvp_id);
+    if (reg) return { by: "linked", reg };
+  }
+  const name = nameKey(guest.name);
+  const byName = name && free.find((r) => nameKey(r.name) === name);
+  if (byName) return { by: "name", reg: byName };
+  const email = emailKey(guest.email);
+  const byEmail = email ? free.filter((r) => emailKey(r.email) === email) : [];
+  if (byEmail.length === 1) return { by: "email", reg: byEmail[0] };
+  return { by: "none", reg: null };
+}

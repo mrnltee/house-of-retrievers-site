@@ -2463,3 +2463,10 @@ a.reg-people:hover, a.reg-people:focus-visible { text-decoration: underline; tex
 .past-person-empty { padding: 10px 12px; font-size: 13px; color: var(--a-muted); }
 .past-person-filled { margin: 2px 0 0; color: var(--a-success); }
 .past-person-filled .linkish { font-size: 13px; }
+
+/* Guest tracker RSVP list column (29 Nov 2026, owner): matched against the event's registrations, with Add to RSVP. */
+.tracker-page .rsvp-cell { min-width: 170px; }
+.tracker-page .rsvp-cell .chip { white-space: nowrap; }
+.tracker-page .rsvp-add { margin-top: 8px; }
+.tracker-page .rsvp-add .btn { white-space: nowrap; }
+.selection-bar .rsvp-bulk { display: contents; }

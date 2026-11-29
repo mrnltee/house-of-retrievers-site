@@ -216,6 +216,45 @@ export async function addComingGuestsToRsvps(data) {
   });
 }
 
+/**
+ * Guest tracker: put the chosen guests on the RSVP list (owner, 2026-11-29): one guest from their row, or every
+ * ticked one. Each becomes Coming (if they weren't), then the usual Coming rule runs: someone already on the list
+ * by the same name, or by their email when only one registration has it, is linked, not added twice; anyone else
+ * is added once as a complimentary Guest, VIP or Organizer (no fee, outside capacity). Nothing is emailed.
+ */
+export async function addGuestsToRsvp(data) {
+  const eventId = form(data, "event");
+  const back = isUuid(eventId) ? `/events/${eventId}/guests` : "/events";
+  return guarded(back, async () => {
+    const admin = await actionAdmin("guests:edit");
+    if (!isUuid(eventId)) await backWith("/events", "error", "That event wasn't found.");
+    const ids = [...new Set(data.getAll("contact").map((v) => String(v).replace(/^contact:/, "")).filter(isUuid))].slice(0, 200);
+    if (!ids.length) await backWith(back, "error", "Tick at least one guest to add to the RSVP list.");
+    const rows = await sql(`SELECT eg.contact_id, eg.reply, c.name FROM event_guests eg JOIN letter_contacts c ON c.id = eg.contact_id
+                             WHERE eg.event_id = $1 AND eg.contact_id = ANY($2::uuid[]) AND c.deleted_at IS NULL`, [eventId, ids]);
+    let added = 0;
+    let linked = 0;
+    let already = 0;
+    const names = [];
+    for (const g of rows) {
+      if (g.reply !== "yes") {
+        await sql("UPDATE event_guests SET reply='yes', updated_at=now() WHERE event_id=$1 AND contact_id=$2", [eventId, g.contact_id]);
+        await logActivity(admin.email, "event.guest.reply", g.name, { eventId, contactId: g.contact_id, reply: "yes" });
+      }
+      const note = await syncGuestRsvp({ eventId, contactId: g.contact_id, reply: "yes", adminEmail: admin.email });
+      if (!note) already += 1;
+      else if (/already on the RSVP list/.test(note)) linked += 1;
+      else { added += 1; names.push(g.name); }
+      if (note) await logActivity(admin.email, "event.guest.rsvp", g.name, { eventId, contactId: g.contact_id, reply: "yes" });
+    }
+    const parts = [];
+    if (added) parts.push(`${added} added to the RSVP list${added <= 3 ? ` (${names.join(", ")})` : ""}`);
+    if (linked) parts.push(`${linked} ${linked === 1 ? "was" : "were"} already registered and ${linked === 1 ? "is" : "are"} now linked`);
+    if (already) parts.push(`${already} ${already === 1 ? "was" : "were"} already on it`);
+    await backWith(back, rows.length ? "ok" : "error", rows.length ? `${parts.join("; ")}.` : "Those guests aren't on this event's list.");
+  });
+}
+
 /** An event's guest list: take someone off this event (they stay available for other events). */
 export async function removeEventGuest(data) {
   const eventId = form(data, "event");

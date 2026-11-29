@@ -29,7 +29,16 @@ export async function syncGuestRsvp({ eventId, contactId, reply, adminEmail }) {
       ? await tx.sql(`SELECT id, status, comp_type FROM registrations WHERE event_id = $1 AND deleted_at IS NULL AND status <> 'cancelled' AND ${SAME_NAME}
                        ORDER BY (comp_type IS NULL), created_at LIMIT 1`, [eventId, g.name])
       : [];
-    const change = rsvpChange({ reply, linked: linked || null, made: g.registration_made, sameName: sameName || null });
+    // No one with that name: one with their email (2026-11-29), only when exactly one active registration has it
+    // and no other guest on this tracker is linked to it, since a household email can register several people.
+    const sameEmail = reply === "yes" && !sameName && String(g.email || "").trim()
+      ? await tx.sql(`SELECT id, status, comp_type FROM registrations r WHERE event_id = $1 AND deleted_at IS NULL AND status <> 'cancelled'
+                       AND lower(trim(email)) = lower(trim($2))
+                       AND NOT EXISTS (SELECT 1 FROM event_guests o WHERE o.event_id = $1 AND o.registration_id = r.id AND o.contact_id <> $3)
+                       LIMIT 2`, [eventId, g.email, contactId])
+      : [];
+    const match = sameName || (sameEmail.length === 1 ? sameEmail[0] : null);
+    const change = rsvpChange({ reply, linked: linked || null, made: g.registration_made, sameName: match });
     const link = (id, made) => tx.sql("UPDATE event_guests SET registration_id = $3, registration_made = $4 WHERE event_id = $1 AND contact_id = $2", [eventId, contactId, id, made]);
 
     if (change.op === "link") {
