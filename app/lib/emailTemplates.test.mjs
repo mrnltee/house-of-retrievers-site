@@ -133,6 +133,16 @@ test("left-aligned wording keeps the house frame centred", () => {
   assert.match(left, /<h1 class="em-h1" style="[^"]*text-align:left/);
   assert.match(left, /<p class="em-p" style="[^"]*text-align:left">Hi<br>• one<\/p>/);
   assert.match(left, /<td align="center"><img|<td align="center">\s*<img/);
-  const centre = eventReminder({ name: "Sheryl", event, passUrl: "#", custom: { message: "Hi" } }).html;
+  const centre = eventReminder({ name: "Sheryl", event, passUrl: "#", custom: { align: "center", message: "Hi" } }).html;
   assert.match(centre, /<h1 class="em-h1" style="[^"]*text-align:center/);
+});
+
+test("reminders default to left-aligned text, and right works too", () => {
+  const event = { title: "Golden Beginning", date: "2026-11-30", startTime: "15:00", venue: "Novotel", city: "Quezon City" };
+  const h1 = (custom) => eventReminder({ name: "Sheryl", event, passUrl: "#", custom }).html.match(/<h1 class="em-h1" style="[^"]*text-align:(\w+)/)[1];
+  assert.equal(h1(null), "left");
+  assert.equal(h1({ align: null }), "left");
+  assert.equal(h1({ align: "right" }), "right");
+  assert.equal(h1({ align: "center" }), "center");
+  assert.equal(rsvpConfirmed({ name: "Sheryl", event, status: "confirmed", passUrl: "#" }).html.match(/<h1 class="em-h1" style="[^"]*text-align:(\w+)/)[1], "center");
 });

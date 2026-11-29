@@ -15,7 +15,7 @@ const when = (iso) => new Date(iso).toLocaleString("en-PH", { month: "short", da
  * send only), tick who gets it, preview it as the first person ticked, then send.
  */
 export default function ReminderComposer({ eventId, event, recipients, preselected, initial, defaults, usingSaved, mine = [], newHref, variables, frame = null, max, testTo, templateHref }) {
-  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT, align: src.align === "left" ? "left" : "center" });
+  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT, align: src.align || "left" });
   const [fields, setFields] = useState(() => startFields(initial));
   const richRefs = { message: useRef(null), details: useRef(null) };
   const eligible = recipients.filter((r) => r.eligible);

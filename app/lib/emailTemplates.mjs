@@ -48,7 +48,7 @@ export const firstName = (name) => String(name || "").trim().split(/\s+/)[0] || 
  */
 function frame({ preheader, greeting, heading, paragraphs, image, button, after = [], signoff = SIGNOFF, footnote, centered = true, showHeading = true, align = null }) {
   // `align` "left": the wording reads left-aligned inside the centred house frame (logo, QR and button stay centred).
-  const textAlign = align === "left" ? "left" : centered ? "center" : "left";
+  const textAlign = align === "left" || align === "right" ? align : centered ? "center" : "left";
   const p = (text) => `<p class="em-p" style="margin:0 0 16px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2b2a27;text-align:${textAlign}">${text}</p>`;
   const sign = signoff
     ? `<p class="em-p" style="margin:24px 0 16px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2b2a27;text-align:${textAlign}"><!--hor-signoff-->${signoff.join("<br>")}<!--/hor-signoff--></p>`
@@ -234,6 +234,7 @@ const REMINDER_DEFAULTS = {
   subject: "Reminder: {{event_title}}",
   greeting: "",
   heading: "See you soon, {{name_with_furbaby}}.",
+  align: "left",
   message: "A friendly reminder that **{{event_title}}** is coming up. We can't wait to see you there.\n\nA few things to remember:\n\u2022 Show your QR pass below at the door (a screenshot works too).\n\u2022 Please arrive a little early so check-in is quick.",
 };
 
@@ -360,8 +361,8 @@ export function templateDef(ref) {
 
 export const TEMPLATE_LIMITS = { subject: 150, greeting: 120, heading: 150, message: 4000, details: 600 };
 
-/** "left" or "center" (the default) for the wording of an editable email. */
-export const textAlign = (value) => (value === "left" ? "left" : "center");
+/** "left", "right" or "center" for the wording of an editable email. */
+export const textAlign = (value) => (value === "left" || value === "right" ? value : "center");
 
 /** The event box in event emails until HOR rewords it (Email templates → "Event details"). */
 export const EVENT_DETAILS_DEFAULT = "**{{event_title}}**\n{{event_date}}\n{{event_venue}}";
@@ -474,7 +475,7 @@ export function renderTemplate(ref, custom, person, extras = {}) {
     button: extras.button || t.button,
     after: extras.after,
     footnote: extras.footnote || t.footnote,
-    align: textAlign(custom?.align),
+    align: textAlign(typeof custom?.align === "string" ? custom.align : t.defaults.align),
   });
 }
 

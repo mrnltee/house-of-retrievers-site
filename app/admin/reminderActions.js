@@ -5,7 +5,7 @@ import { sql } from "../lib/db";
 import { actionAdmin, backWith, Forbidden } from "../lib/admin/guard";
 import { logActivity } from "../lib/admin/log";
 import { sendEmail } from "../lib/email";
-import { SAMPLE_PERSON, TEMPLATE_LIMITS, eventReminder, passQrImage, unknownVariables } from "../lib/emailTemplates.mjs";
+import { SAMPLE_PERSON, TEMPLATE_LIMITS, eventReminder, passQrImage, textAlign, unknownVariables } from "../lib/emailTemplates.mjs";
 import { MAX_REMINDERS_PER_SEND, REMINDER_TEST_TO, readReminderIds } from "../lib/eventReminders.mjs";
 import { sendReminder } from "../lib/passEmails";
 
@@ -39,7 +39,7 @@ async function readFields(data, back) {
     heading: form(data, "heading").replace(/\s+/g, " ").trim(),
     message: form(data, "message").replace(/\r\n?/g, "\n").trim(),
   };
-  if (data.has("align")) fields.align = form(data, "align") === "left" ? "left" : "center";
+  if (data.has("align")) fields.align = textAlign(form(data, "align"));
   if (data.has("details")) fields.details = form(data, "details").replace(/\r\n?/g, "\n").trim();
   if (!fields.subject) await backWith(back, "error", "Add a subject first.");
   if (!fields.heading) await backWith(back, "error", "Add a heading first.");
