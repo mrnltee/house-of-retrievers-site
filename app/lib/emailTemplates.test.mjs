@@ -126,3 +126,13 @@ test("reminder heading names the furbabies when there are any, and nothing dangl
   assert.match(msg(""), /Bring water for \. Come early\./);
   assert.deepEqual(unknownVariables("event-reminder", { heading: "{{name_with_furbaby}} {{furbaby_name}} {{furbaby}}" }), ["furbaby"]);
 });
+
+test("left-aligned wording keeps the house frame centred", () => {
+  const event = { title: "Golden Beginning", date: "2026-11-30", startTime: "15:00", venue: "Novotel", city: "Quezon City" };
+  const left = eventReminder({ name: "Sheryl", event, passUrl: "#", code: "7KQ2MPX4RT", custom: { align: "left", message: "Hi\n• one" } }).html;
+  assert.match(left, /<h1 class="em-h1" style="[^"]*text-align:left/);
+  assert.match(left, /<p class="em-p" style="[^"]*text-align:left">Hi<br>• one<\/p>/);
+  assert.match(left, /<td align="center"><img|<td align="center">\s*<img/);
+  const centre = eventReminder({ name: "Sheryl", event, passUrl: "#", custom: { message: "Hi" } }).html;
+  assert.match(centre, /<h1 class="em-h1" style="[^"]*text-align:center/);
+});

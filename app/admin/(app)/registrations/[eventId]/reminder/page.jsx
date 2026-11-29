@@ -43,7 +43,7 @@ export default async function EventReminderPage({ params, searchParams }) {
   const only = wanted.size ? recipients.filter((r) => wanted.has(r.id) && r.eligible).map((r) => r.id) : null;
   const t = EDITABLE_TEMPLATES["event-reminder"];
   const saved = await loadTemplate("event-reminder");
-  const mine = (await listCustomTemplates("reminder")).map((m) => ({ id: m.id, name: m.name, subject: m.subject, greeting: m.greeting, heading: m.heading, message: m.message, details: m.details }));
+  const mine = (await listCustomTemplates("reminder")).map((m) => ({ id: m.id, name: m.name, subject: m.subject, greeting: m.greeting, heading: m.heading, message: m.message, details: m.details, align: m.align }));
   return (
     <>
       <p className="small"><a href={`${base}/registrations/${event.id}`}><Icon name="arrowLeft" /> {event.title} registrations</a></p>

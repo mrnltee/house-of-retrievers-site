@@ -52,6 +52,7 @@ async function readFields(data, t) {
   };
   // The event box only exists on event emails; an older open tab that didn't send it leaves the saved one alone.
   if (templateDef(t.ref)?.event && data.has("details")) fields.details = form(data, "details").replace(/\r\n?/g, "\n").trim();
+  if (data.has("align")) fields.align = form(data, "align") === "left" ? "left" : "center";
   // Own email templates (letter fill-ins, no greeting or heading): subject and message only.
   if (templateDef(t.ref)?.letter) {
     fields.greeting = "";
@@ -84,9 +85,9 @@ export async function saveEmailTemplate(data) {
     const f = await readFields(data, t);
     if (t.key) {
       await sql(
-        `INSERT INTO email_templates (key, subject, greeting, heading, message, details, updated_by) VALUES ($1,$2,$3,$4,$5,$6,$7)
-         ON CONFLICT (key) DO UPDATE SET subject=$2, greeting=$3, heading=$4, message=$5, details=COALESCE($6, email_templates.details), updated_by=$7, updated_at=now()`,
-        [t.key, f.subject, f.greeting, f.heading, f.message, f.details ?? null, admin.email],
+        `INSERT INTO email_templates (key, subject, greeting, heading, message, details, updated_by, align) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+         ON CONFLICT (key) DO UPDATE SET subject=$2, greeting=$3, heading=$4, message=$5, details=COALESCE($6, email_templates.details), updated_by=$7, align=COALESCE($8, email_templates.align), updated_at=now()`,
+        [t.key, f.subject, f.greeting, f.heading, f.message, f.details ?? null, admin.email, f.align ?? null],
       );
       await logActivity(admin.email, "email.template", t.title, { template: t.key });
       await backWith(t.back, "ok", "Saved. The next email of this kind uses your wording.");
@@ -95,16 +96,16 @@ export async function saveEmailTemplate(data) {
     {
       if (t.id) {
         await sql(
-          "UPDATE custom_email_templates SET name=$2, subject=$3, greeting=$4, heading=$5, message=$6, details=COALESCE($8, details), updated_by=$7, updated_at=now() WHERE id=$1",
-          [t.id, name, f.subject, f.greeting, f.heading, f.message, admin.email, f.details ?? null],
+          "UPDATE custom_email_templates SET name=$2, subject=$3, greeting=$4, heading=$5, message=$6, details=COALESCE($8, details), align=COALESCE($9, align), updated_by=$7, updated_at=now() WHERE id=$1",
+          [t.id, name, f.subject, f.greeting, f.heading, f.message, admin.email, f.details ?? null, f.align ?? null],
         );
         await logActivity(admin.email, "email.custom", name, { templateId: t.id, kind: t.kind });
         await backWith(t.back, "ok", "Saved.");
       }
       const [row] = await sql(
-        `INSERT INTO custom_email_templates (name, kind, subject, greeting, heading, message, details, created_by, updated_by)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8) RETURNING id`,
-        [name, t.kind, f.subject, f.greeting, f.heading, f.message, f.details ?? null, admin.email],
+        `INSERT INTO custom_email_templates (name, kind, subject, greeting, heading, message, details, created_by, updated_by, align)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8,$9) RETURNING id`,
+        [name, t.kind, f.subject, f.greeting, f.heading, f.message, f.details ?? null, admin.email, f.align ?? null],
       );
       await logActivity(admin.email, "email.custom.new", name, { templateId: row.id, kind: t.kind });
       await backWith(`/emails/custom/${row.id}`, "ok", t.kind === "event" ? "Template added. Pick it in the event editor's Confirmation section." : t.kind === "reminder" ? "Template added. Pick it under “Email participants” on an event's registrations page." : t.kind === "own" ? "Template added. Pick it when you tick “Write my own email” in a send window." : "Template added. Send it from a person's profile.");

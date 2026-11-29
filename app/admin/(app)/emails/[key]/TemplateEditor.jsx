@@ -7,6 +7,7 @@ import { resetEmailTemplate, saveEmailTemplate, sendTestEmail } from "../../../e
 import ConfirmButton from "../../ConfirmButton";
 import RichTextField from "../RichTextField";
 import { usePreviewQr } from "../usePreviewQr";
+import AlignField from "../AlignField";
 
 const PASS = { button: { label: "Open my pass", href: "#" }, image: passQrImage("7KQ2MPX4RT") };
 
@@ -23,7 +24,7 @@ export default function TemplateEditor({ templateKey, customId, kind, name: init
   const letter = Boolean(templateDef(ref)?.letter);
   const event = ref === "rsvp-confirmed" || ref === "custom:event" || ref === "custom:reminder" || ref === "event-reminder";
   const [name, setName] = useState(initialName);
-  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", ...(event ? { details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT } : {}) });
+  const startFields = (src) => ({ subject: src.subject || "", greeting: src.greeting || "", heading: src.heading || "", message: src.message || "", ...(letter ? {} : { align: src.align === "left" ? "left" : "center" }), ...(event ? { details: typeof src.details === "string" ? src.details : EVENT_DETAILS_DEFAULT } : {}) });
   const [fields, setFields] = useState(() => startFields(initial));
   const richRefs = { message: useRef(null), details: useRef(null) };
   const [width, setWidth] = useState("phone");
@@ -82,6 +83,7 @@ export default function TemplateEditor({ templateKey, customId, kind, name: init
         {field("subject", "Subject", "The line people see in their inbox")}
         {!letter && field("greeting", "Greeting", "Optional, above the heading, e.g. Hi {{first_name}},")}
         {!letter && field("heading", "Heading", "The big serif line")}
+        {!letter && <AlignField value={fields.align} onChange={(v) => setFields((f) => ({ ...f, align: v }))} />}
         {event && (
           <RichTextField ref={richRefs.details} name="details" label="Event details" hint="The box under the heading. Remove the text to leave it out."
             value={fields.details} onChange={(v) => setFields((f) => ({ ...f, details: v }))} onFocus={() => { last.current = { name: "details", el: null }; }} minHeight={90} />

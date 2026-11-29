@@ -2470,3 +2470,8 @@ a.reg-people:hover, a.reg-people:focus-visible { text-decoration: underline; tex
 .tracker-page .rsvp-add { margin-top: 8px; }
 .tracker-page .rsvp-add .btn { white-space: nowrap; }
 .selection-bar .rsvp-bulk { display: contents; }
+
+/* Email text alignment (29 Nov 2026, owner): Centred | Left above the wording. */
+.align-field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.align-field legend { padding: 0; margin-bottom: 8px; }
+.align-field .segmented { align-self: flex-start; }

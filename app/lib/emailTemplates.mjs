@@ -46,10 +46,12 @@ export const firstName = (name) => String(name || "").trim().split(/\s+/)[0] || 
  * The shared frame. Tables and inline styles, because email apps ignore most
  * of CSS; widths and colours match the site (ink #0D0D0D, ivory #F5F1E6, gold #A78440).
  */
-function frame({ preheader, greeting, heading, paragraphs, image, button, after = [], signoff = SIGNOFF, footnote, centered = true, showHeading = true }) {
-  const p = (text) => `<p class="em-p" style="margin:0 0 16px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2b2a27;text-align:${centered ? "center" : "left"}">${text}</p>`;
+function frame({ preheader, greeting, heading, paragraphs, image, button, after = [], signoff = SIGNOFF, footnote, centered = true, showHeading = true, align = null }) {
+  // `align` "left": the wording reads left-aligned inside the centred house frame (logo, QR and button stay centred).
+  const textAlign = align === "left" ? "left" : centered ? "center" : "left";
+  const p = (text) => `<p class="em-p" style="margin:0 0 16px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2b2a27;text-align:${textAlign}">${text}</p>`;
   const sign = signoff
-    ? `<p class="em-p" style="margin:24px 0 16px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2b2a27;text-align:${centered ? "center" : "left"}"><!--hor-signoff-->${signoff.join("<br>")}<!--/hor-signoff--></p>`
+    ? `<p class="em-p" style="margin:24px 0 16px;font:16px/1.6 Helvetica,Arial,sans-serif;color:#2b2a27;text-align:${textAlign}"><!--hor-signoff-->${signoff.join("<br>")}<!--/hor-signoff--></p>`
     : "";
   // The centered layout closes with the small logo badge and the org's full name.
   const foot = centered
@@ -80,7 +82,7 @@ function frame({ preheader, greeting, heading, paragraphs, image, button, after 
     <tr><td style="background:#0D0D0D;padding:0;line-height:0"><img src="${centered ? HEADER_CENTER : HEADER}" width="560" alt="${ORG}" style="display:block;border:0;width:100%;max-width:560px;height:auto"></td></tr>
     <tr><td align="${centered ? "center" : "left"}" style="padding:32px 28px 12px;text-align:${centered ? "center" : "left"}">
       ${greeting ? p(esc(greeting)) : ""}
-      ${showHeading ? `<h1 class="em-h1" style="margin:0 0 18px;font:400 30px/1.15 Georgia,'Times New Roman',serif;color:#0D0D0D;text-align:${centered ? "center" : "left"}">${esc(heading)}</h1>` : ""}
+      ${showHeading ? `<h1 class="em-h1" style="margin:0 0 18px;font:400 30px/1.15 Georgia,'Times New Roman',serif;color:#0D0D0D;text-align:${textAlign}">${esc(heading)}</h1>` : ""}
       ${paragraphs.map(p).join("\n      ")}
       ${picture}
       ${cta}
@@ -358,6 +360,9 @@ export function templateDef(ref) {
 
 export const TEMPLATE_LIMITS = { subject: 150, greeting: 120, heading: 150, message: 4000, details: 600 };
 
+/** "left" or "center" (the default) for the wording of an editable email. */
+export const textAlign = (value) => (value === "left" ? "left" : "center");
+
 /** The event box in event emails until HOR rewords it (Email templates → "Event details"). */
 export const EVENT_DETAILS_DEFAULT = "**{{event_title}}**\n{{event_date}}\n{{event_venue}}";
 
@@ -469,6 +474,7 @@ export function renderTemplate(ref, custom, person, extras = {}) {
     button: extras.button || t.button,
     after: extras.after,
     footnote: extras.footnote || t.footnote,
+    align: textAlign(custom?.align),
   });
 }
 

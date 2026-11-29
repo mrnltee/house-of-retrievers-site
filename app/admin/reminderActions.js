@@ -39,6 +39,7 @@ async function readFields(data, back) {
     heading: form(data, "heading").replace(/\s+/g, " ").trim(),
     message: form(data, "message").replace(/\r\n?/g, "\n").trim(),
   };
+  if (data.has("align")) fields.align = form(data, "align") === "left" ? "left" : "center";
   if (data.has("details")) fields.details = form(data, "details").replace(/\r\n?/g, "\n").trim();
   if (!fields.subject) await backWith(back, "error", "Add a subject first.");
   if (!fields.heading) await backWith(back, "error", "Add a heading first.");
