@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
 import { sql } from "../../../../lib/db";
 import { adminBase, pageAdmin } from "../../../../lib/admin/guard";
+import { can } from "../../../../lib/admin/roles.mjs";
 import { NotAllowed } from "../../ui";
 import Scanner from "./Scanner";
 
 export default async function CheckInPage({ params }) {
   const { eventId } = await params;
-  const { allowed } = await pageAdmin("checkin:view");
+  const { admin, allowed } = await pageAdmin("checkin:view");
   if (!allowed) return <NotAllowed />;
   if (!/^[0-9a-f-]{36}$/i.test(eventId)) notFound();
   const [event] = await sql(
@@ -17,5 +18,5 @@ export default async function CheckInPage({ params }) {
     [eventId],
   );
   if (!event) notFound();
-  return <Scanner base={await adminBase()} eventId={event.id} title={event.title} confirmed={event.confirmed} initialChecked={event.checked} successMessage={event.checkin_success_message} soundPreset={event.checkin_sound_preset} failureSoundPreset={event.checkin_failure_sound_preset} hasCustomSound={event.has_custom_sound} />;
+  return <Scanner base={await adminBase()} eventId={event.id} title={event.title} confirmed={event.confirmed} initialChecked={event.checked} successMessage={event.checkin_success_message} soundPreset={event.checkin_sound_preset} failureSoundPreset={event.checkin_failure_sound_preset} hasCustomSound={event.has_custom_sound} canOverride={can(admin, "registrations:edit")} />;
 }

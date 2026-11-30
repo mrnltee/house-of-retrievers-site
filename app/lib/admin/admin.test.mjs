@@ -127,6 +127,11 @@ test("check-in codes are readable, unique enough, and checked against the event"
   assert.equal(checkInOutcome({ ...reg, status: "waitlist" }, "e1"), "not-confirmed");
   assert.equal(checkInOutcome(reg, "e2"), "wrong-event");
   assert.equal(checkInOutcome(null, "e1"), "unknown");
+  // "Check in anyway" passes only the acknowledgement, never an unpaid fee.
+  const noAck = { ...reg, consent_required_before_checkin: true, consent_completed_at: null };
+  assert.equal(checkInOutcome(noAck, "e1"), "consent-required");
+  assert.equal(checkInOutcome(noAck, "e1", { overrideConsent: true }), "ok");
+  assert.equal(checkInOutcome({ ...noAck, fee_required: true, fee_status: "review" }, "e1", { overrideConsent: true }), "unpaid");
 });
 
 test("a QR Ph change can keep the QR already approved", () => {

@@ -66,12 +66,12 @@ export function normalizeCode(value) {
  * been approved (pending, to check, new receipt asked) doesn't get in.
  * @returns {"ok" | "already" | "not-confirmed" | "unpaid" | "wrong-event" | "unknown"}
  */
-export function checkInOutcome(registration, eventId) {
+export function checkInOutcome(registration, eventId, { overrideConsent = false } = {}) {
   if (!registration) return "unknown";
   if (registration.event_id !== eventId) return "wrong-event";
   if (registration.status !== "confirmed") return "not-confirmed";
   if (registration.checked_in_at) return "already";
   if (registration.fee_required && ["waiting", "review", "rejected"].includes(registration.fee_status)) return "unpaid";
-  if (registration.consent_required_before_checkin && !registration.consent_completed_at) return "consent-required";
+  if (registration.consent_required_before_checkin && !registration.consent_completed_at && !overrideConsent) return "consent-required";
   return "ok";
 }

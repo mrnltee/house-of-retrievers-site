@@ -69,13 +69,14 @@ function WelcomeCard({ base, eventId, title, person, message, onClose }) {
   );
 }
 
-export default function Scanner({ base = "", eventId, title, confirmed, initialChecked, successMessage, soundPreset, failureSoundPreset, hasCustomSound }) {
+export default function Scanner({ base = "", eventId, title, confirmed, initialChecked, successMessage, soundPreset, failureSoundPreset, hasCustomSound, canOverride = false }) {
   const video = useRef(null);
   const canvas = useRef(null);
   const busy = useRef(false);
   const lastCode = useRef({ code: "", at: 0 });
   const [camera, setCamera] = useState("off");
   const [result, setResult] = useState(null);
+  const [overrideId, setOverrideId] = useState(null);
   const [checked, setChecked] = useState(initialChecked);
   const [manual, setManual] = useState("");
   const [successOpen, setSuccessOpen] = useState(false);
@@ -164,8 +165,9 @@ export default function Scanner({ base = "", eventId, title, confirmed, initialC
 
   // One path for a scan, a typed code and a name from the list. `fromList`
   // brings a refusal into view, since the list sits below the result card.
-  const record = useCallback(async (call, fromList = false) => {
-    if (busy.current) return;
+  const record = useCallback(async (call, fromList = false, tapped = false) => {
+    // A deliberate tap (Check in anyway) isn't a QR held in view twice.
+    if (busy.current && !tapped) return;
     busy.current = true;
     try {
       const response = await call();
@@ -303,7 +305,18 @@ export default function Scanner({ base = "", eventId, title, confirmed, initialC
                 <p className="checkin-result-name">{result.person.name || "—"}</p>
                 <p className="small">{result.person.furbaby ? `with ${result.person.furbaby}` : "No furbaby listed"}{result.person.ticket ? ` · ${result.person.ticket}` : ""}{result.person.feeStatus ? ` · fee: ${FEE_TEXT[result.person.feeStatus] || result.person.feeStatus}` : ""}</p>
                 {result.outcome === "unpaid" && <p className="small">Not checked in. Someone with fee access checks the payment on their registration, then scan again or check them in by name.</p>}
-                {result.outcome === "consent-required" && <p className="small">Not checked in yet. Ask them to open their private RSVP page and complete the acknowledgement, then scan again.</p>}
+                {result.outcome === "consent-required" && <p className="small">Not checked in yet. Ask them to open their private RSVP page and complete the acknowledgement, then scan again.{canOverride ? " Or, if they've agreed in person, check them in anyway." : ""}</p>}
+                {result.outcome === "consent-required" && canOverride && result.person.id && (
+                  overrideId === result.person.id ? (
+                    <div className="actions checkin-override" role="group" aria-label="Check in without the acknowledgement">
+                      <p className="small"><strong>Check {result.person.name || "them"} in without the acknowledgement?</strong> Your name and the time are saved on their registration.</p>
+                      <button type="button" className="btn gold small" onClick={() => { const id = result.person.id; setOverrideId(null); record(() => checkInByName(eventId, id, { overrideConsent: true }), false, true); }}>Yes, check in anyway</button>
+                      <button type="button" className="btn ghost small" onClick={() => setOverrideId(null)}>Not now</button>
+                    </div>
+                  ) : (
+                    <div className="actions"><button type="button" className="btn gold small" onClick={() => setOverrideId(result.person.id)}>Check in anyway</button></div>
+                  )
+                )}
                 <div className="actions">
                   {result.person.under18 && <span className="chip warn">Under 18 · guardian: {result.person.guardian}</span>}
                   {!result.person.photoConsent && <span className="chip alert">No photos · tell the photographers</span>}

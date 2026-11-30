@@ -15,7 +15,7 @@ import { actionAdmin, adminHref, backWith, Forbidden } from "../lib/admin/guard"
 import { logActivity } from "../lib/admin/log";
 import { signInWith } from "../lib/admin/auth";
 import { alertAdmins } from "../lib/admin/notify";
-import { canApprovePaymentChange, cleanPages, cleanRoles, parseEmailList, signedInRecently } from "../lib/admin/roles.mjs";
+import { can, canApprovePaymentChange, cleanPages, cleanRoles, parseEmailList, signedInRecently } from "../lib/admin/roles.mjs";
 import { METHODS, diffChange, needsApproval, validateChange } from "../lib/admin/payments.mjs";
 import { cleanSlug, manilaDate, slugify, validateEvent } from "../lib/admin/events.mjs";
 import { cleanRepeatCount, cleanRule, describeRule, occurrences } from "../lib/eventRecurrence.mjs";
@@ -433,22 +433,29 @@ async function doorVaccines(reg) {
   return vaccineSummary(records, checks, reg.furbaby_count, vaccines);
 }
 
-async function checkInAtDoor(admin, eventId, column, value, source) {
+async function checkInAtDoor(admin, eventId, column, value, source, { overrideConsent = false } = {}) {
   const rows = await sql(
     `SELECT r.id, r.event_id, r.name, r.email, r.furbaby_name, r.status, r.comp_type, r.checked_in_at, r.consent_completed_at, r.photo_consent, r.under_18, r.guardian_name, r.fee_status, r.ticket_label, r.ticket_amount, r.amount_due, e.fee_required, (e.rsvp_form_config->>'consentRequiredBeforeCheckin')::boolean AS consent_required_before_checkin, r.furbaby_count, e.rsvp_form_config->'vaccines' AS vaccines
      FROM registrations r JOIN events e ON e.id = r.event_id WHERE r.${column} = $1 AND r.deleted_at IS NULL`,
     [value],
   );
   const reg = rows[0];
-  const outcome = checkInOutcome(reg, eventId);
+  // "Check in anyway": only Owners and Events admins, and only past the acknowledgement.
+  const mayOverride = overrideConsent && can(admin, "registrations:edit");
+  const blockedByConsent = checkInOutcome(reg, eventId) === "consent-required";
+  const outcome = checkInOutcome(reg, eventId, { overrideConsent: mayOverride });
   const person = reg && reg.event_id === eventId
-    ? { name: reg.name, furbaby: reg.furbaby_name, photoConsent: reg.photo_consent, under18: reg.under_18, guardian: reg.guardian_name, feeStatus: reg.fee_required ? reg.fee_status : null, consentCompleted: Boolean(reg.consent_completed_at), ticket: reg.fee_required && !reg.comp_type ? ticketLine(reg.ticket_label, reg.amount_due ?? reg.ticket_amount) : "", comp: compLabel(reg.comp_type) }
+    ? { name: reg.name, furbaby: reg.furbaby_name, photoConsent: reg.photo_consent, under18: reg.under_18, guardian: reg.guardian_name, feeStatus: reg.fee_required ? reg.fee_status : null, consentCompleted: Boolean(reg.consent_completed_at), ticket: reg.fee_required && !reg.comp_type ? ticketLine(reg.ticket_label, reg.amount_due ?? reg.ticket_amount) : "", comp: compLabel(reg.comp_type), id: reg.id }
     : null;
   // Vaccine records by type (22 Nov 2026): shown at the door, never blocking the check-in.
   if (person) person.vaccines = await doorVaccines(reg).catch(() => []);
   if (outcome === "ok") {
-    await sql("UPDATE registrations SET checked_in_at = now(), checked_in_by = $2, checked_in_source = $3 WHERE id = $1 AND checked_in_at IS NULL", [reg.id, admin.email, source]);
-    await logActivity(admin.email, "registration.checkin", null, { registrationId: reg.id, ...(source === "manual" ? { from: "door name search" } : {}) });
+    const overridden = mayOverride && blockedByConsent;
+    await sql(
+      `UPDATE registrations SET checked_in_at = now(), checked_in_by = $2, checked_in_source = $3${overridden ? ", consent_overridden_at = now(), consent_overridden_by = $2" : ""} WHERE id = $1 AND checked_in_at IS NULL`,
+      [reg.id, admin.email, source],
+    );
+    await logActivity(admin.email, overridden ? "registration.checkin.override" : "registration.checkin", null, { registrationId: reg.id, ...(source === "manual" ? { from: "door name search" } : {}), ...(overridden ? { acknowledgement: "not completed" } : {}) });
     // The welcome card's photo; a lookup failure must never block the check-in.
     const welcome = await welcomePhotoFor(reg.id, eventId).catch(() => null);
     Object.assign(person, { id: reg.id, initials: initialsFor(reg.name), photo: welcome ? { source: welcome.source, version: welcome.version } : { source: "initials", version: "initials-none" } });
@@ -469,11 +476,11 @@ export async function checkInByCode(eventId, rawCode) {
 }
 
 /** A guest without their QR, found by name in the door's "Not checked in" list. */
-export async function checkInByName(eventId, registrationId) {
+export async function checkInByName(eventId, registrationId, { overrideConsent = false } = {}) {
   try {
     const admin = await actionAdmin("checkin");
     if (!isUuid(eventId) || !isUuid(registrationId)) return { outcome: "unknown" };
-    return await checkInAtDoor(admin, eventId, "id", registrationId, "manual");
+    return await checkInAtDoor(admin, eventId, "id", registrationId, "manual", { overrideConsent: Boolean(overrideConsent) });
   } catch (error) {
     if (error instanceof Forbidden) return { outcome: "forbidden", message: error.message };
     throw error;
