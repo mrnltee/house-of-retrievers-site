@@ -283,11 +283,12 @@ export default function Scanner({ base = "", eventId, title, confirmed, initialC
             <>
               <video ref={video} muted playsInline aria-label="Camera view" />
               <span className="frame" aria-hidden="true" />
+              <button type="button" className="btn ghost small camera-off" onClick={() => setCamera("stopped")}>Turn off camera</button>
             </>
           ) : (
             <div className="form" style={{ justifyItems: "center" }}>
-              <p role={camera === "idle" ? "status" : undefined}>{camera === "denied" ? "The camera is blocked. Allow it in the browser, or type the code below." : camera === "idle" ? "The camera turned off after a few quiet minutes, to save battery. Turn it on when the next guest is ready." : "Point the camera at the QR on their confirmation."}</p>
-              <button type="button" className="btn gold" onClick={() => setCamera("on")}>{camera === "idle" ? "Turn on camera" : "Start camera"}</button>
+              <p role={camera === "idle" || camera === "stopped" ? "status" : undefined}>{camera === "denied" ? "The camera is blocked. Allow it in the browser, or type the code below." : camera === "idle" ? "The camera turned off after a few quiet minutes, to save battery. Turn it on when the next guest is ready." : camera === "stopped" ? "The camera is off. Turn it on when the next guest is ready, or type the code or find them by name below." : "Point the camera at the QR on their confirmation."}</p>
+              <button type="button" className="btn gold" onClick={() => setCamera("on")}>{camera === "idle" || camera === "stopped" ? "Turn on camera" : "Start camera"}</button>
             </div>
           )}
           <canvas ref={canvas} hidden />
