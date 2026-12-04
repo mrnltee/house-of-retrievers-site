@@ -15,6 +15,8 @@ import { actionAdmin, adminHref, backWith, Forbidden } from "../lib/admin/guard"
 import { logActivity } from "../lib/admin/log";
 import { signInWith } from "../lib/admin/auth";
 import { alertAdmins } from "../lib/admin/notify";
+import { notifyEventSaved, sendEventQrToHor } from "../lib/eventNotify";
+import { displayName } from "../lib/admin/profile.mjs";
 import { can, canApprovePaymentChange, cleanPages, cleanRoles, parseEmailList, signedInRecently } from "../lib/admin/roles.mjs";
 import { METHODS, diffChange, needsApproval, validateChange } from "../lib/admin/payments.mjs";
 import { cleanSlug, manilaDate, slugify, validateEvent } from "../lib/admin/events.mjs";
@@ -327,10 +329,13 @@ export async function saveEvent(data) {
       await sql("UPDATE events SET image_source=$1, image_crop=$2 WHERE id=$3", [photo.source, photo.crop && JSON.stringify(photo.crop), eventId]);
     }
     await logActivity(admin.email, status ? `event.${intent}` : "event.save", value.title, { eventId });
+    // HoR's inbox hears about a new event, or a draft's first publish, with its QR code and link.
+    const noticed = await notifyEventSaved(eventId, { created: !isUuid(id), status, by: displayName(admin) });
+    const noticeNote = noticed ? " HoR's inbox was emailed its QR code and link." : "";
     revalidatePath("/events", "layout");
     if (unpublished) await backWith(`/events/${eventId}`, "error", `Saved and moved back to draft, because it's missing: ${missing.join(", ")}.`);
     if (blockedPublish) await backWith(`/events/${eventId}`, "error", `Saved as a draft. Fill these before publishing: ${missing.join(", ")}.`);
-    await backWith(`/events/${eventId}`, "ok", `${status === "published" ? "Published. It's on the events page now." : "Saved."}${seriesNote}`);
+    await backWith(`/events/${eventId}`, "ok", `${status === "published" ? "Published. It's on the events page now." : "Saved."}${seriesNote}${noticeNote}`);
   });
 }
 
@@ -1006,6 +1011,21 @@ export async function deleteEvent(data) {
     await logActivity(admin.email, "event.delete", event.title, { slug: event.slug, date: String(event.date).slice(0, 10) });
     revalidatePath("/events", "layout");
     await backWith("/events", "ok", `Deleted "${event.title}".`);
+  });
+}
+
+/** The editor's Share card: email the event's QR code and link to HoR's inbox (owner, 4 Dec 2026). */
+export async function sendEventQr(data) {
+  const id = form(data, "id");
+  const back = isUuid(id) ? `/events/${id}` : "/events";
+  return guarded(back, async () => {
+    const admin = await actionAdmin("events:view");
+    if (!isUuid(id)) await backWith("/events", "error", "That event no longer exists.");
+    const result = await sendEventQrToHor(id, { by: displayName(admin) });
+    if (!result.ok) await backWith(back, "error", result.error);
+    const [event] = await sql("SELECT title FROM events WHERE id = $1", [id]);
+    await logActivity(admin.email, "event.qr.send", event?.title || "", { eventId: id });
+    await backWith(back, "ok", "Sent. HoR's inbox has the QR code and link.");
   });
 }
 

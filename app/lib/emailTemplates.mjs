@@ -706,3 +706,37 @@ export function receiptRejected({ name, event, passUrl, reason }) {
     footnote: RSVP_FOOTNOTE,
   });
 }
+
+/**
+ * The notice HoR's inbox gets when an event is created or first published (owner, 4 Dec 2026):
+ * the event box, its QR code (a hosted picture, so Gmail shows it) with the link right under it,
+ * and a link back to the event in the admin. `kind`: "created" (a draft), "created-live" or "live".
+ * The same QR, with the link printed under it, is attached as a PNG for posters and emails.
+ */
+export function eventNotice({ kind = "created", event, by = "", qrSrc, eventLink, adminLink, attached = true, live: isLive = null }) {
+  // `kind` "share": sent by hand from the editor's Share card (`live` says whether it's published).
+  const live = kind === "share" ? Boolean(isLive) : kind !== "created";
+  const shortLink = String(eventLink || "").replace(/^https?:\/\//, "");
+  const who = by ? ` by ${esc(by)}` : "";
+  const status = kind === "share"
+    ? `${by ? `${esc(by)} sent this from the admin. ` : ""}${live ? "It's on the events page." : "It's still a <strong>draft</strong>, so the link and QR code below start working once it's published."}`
+    : kind === "created"
+    ? `It was created${who} and is still a <strong>draft</strong>, so the link and QR code below start working once it's published. The address stays the same.`
+    : kind === "created-live"
+      ? `It was created and published${who}, so it's on the events page now.`
+      : `It was published${who}, so it's on the events page now.`;
+  return build({
+    subject: kind === "share" ? `QR code and link: ${event.title}` : kind === "created" ? `New event created: ${event.title}` : kind === "created-live" ? `New event published: ${event.title}` : `Event published: ${event.title}`,
+    preheader: live ? "It's live. Here's its QR code and link to share." : "Saved as a draft. Here's its QR code and link for when it goes live.",
+    heading: kind === "share" ? "Here's the event's QR code." : kind === "created" ? "A new event was created." : kind === "created-live" ? "A new event is live." : "An event is live.",
+    paragraphs: [eventBox(event), status, "Scan the code or use the link to open the event page."],
+    image: qrSrc ? { src: qrSrc, width: 220, alt: `QR code for ${event.title}` } : undefined,
+    after: [
+      `<a class="em-link" href="${esc(eventLink)}" style="color:#7A5C1F;font-weight:700">${esc(shortLink)}</a>`,
+      ...(attached ? ["The QR code is attached as a picture, with the link printed under it, ready for posters, chats and emails."] : []),
+      `<a class="em-text-link" href="${esc(adminLink)}" style="color:#7A5C1F">Open the event in the admin</a>`,
+    ],
+    signoff: null,
+    footnote: kind === "share" ? "Sent to HoR's inbox from an event's Share card in the admin." : "Sent to HoR's inbox whenever an event is created or first published in the admin.",
+  });
+}

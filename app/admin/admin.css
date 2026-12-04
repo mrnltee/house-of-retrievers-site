@@ -2479,3 +2479,22 @@ a.reg-people:hover, a.reg-people:focus-visible { text-decoration: underline; tex
 /* Turn off camera (30 Nov 2026, owner): sits over the live camera, bottom right. */
 .viewfinder .camera-off { position: absolute; right: 12px; bottom: 12px; z-index: 1; min-height: 44px; background: rgba(13, 13, 13, 0.72); color: #fff; border-color: rgba(255, 255, 255, 0.5); }
 .viewfinder .camera-off:hover, .viewfinder .camera-off:focus-visible { background: #0d0d0d; color: #fff; }
+
+/* Event QR code (4 Dec 2026, owner): the code with its link under it, in the editor's Share card. */
+.admin .event-qr { display: flex; gap: 20px; align-items: flex-start; margin: 4px 0 18px; padding: 16px; border-radius: 14px; background: var(--a-sand, #f4efe3); }
+.admin .event-qr-img { flex: none; width: 160px; height: auto; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px rgba(13, 13, 13, 0.08); }
+.admin .event-qr-body { min-width: 0; }
+.admin .event-qr-body h3 { margin: 0 0 6px; font-size: 16px; }
+.admin .event-qr-body p { margin: 0 0 10px; }
+.admin .event-qr-body a.linkish { overflow-wrap: anywhere; }
+.admin .event-qr-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+.admin .event-qr-actions .btn { min-height: 44px; white-space: nowrap; }
+.admin .event-qr-body [role="status"]:empty { display: none; }
+@media (max-width: 560px) {
+  .admin .event-qr { flex-direction: column; align-items: center; text-align: center; }
+  .admin .event-qr-img { width: 180px; }
+  .admin .event-qr-actions { justify-content: center; }
+  .admin .event-qr-actions .btn { flex: 1 1 100%; justify-content: center; }
+}
+.admin .event-qr-send { display: contents; }
+.admin .event-qr-send .btn { width: auto; min-height: 44px; white-space: nowrap; }

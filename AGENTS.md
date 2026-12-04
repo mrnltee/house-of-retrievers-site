@@ -68,7 +68,7 @@ then built. Plain, warm language matters as much as the code (see §7).
      `main`, it *does* run against live data, so treat staging as a dry run,
      not proof it's safe for production.)
    - Never edit or rename a migration that has been applied. Add the next
-     number (the next one is **`121_…sql`** as of 26 Nov 2026).
+     number (the next one is **`127_…sql`** as of 4 Dec 2026).
    - On staging use **throwaway records only**, and delete them afterwards.
      No test Join submissions on staging or production (they go to HOR's real
      Google Sheet).

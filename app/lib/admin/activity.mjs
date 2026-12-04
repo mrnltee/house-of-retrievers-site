@@ -2,6 +2,7 @@
 export const ACTION_LABELS = {
   "event.save": "Saved an event",
   "event.publish": "Published an event",
+  "event.qr.send": "Emailed an event's QR code to HoR's inbox",
   "event.unpublish": "Moved an event back to draft",
   "event.cancel": "Cancelled an event",
   "event.address": "Changed an event's web address",
