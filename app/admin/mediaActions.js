@@ -54,5 +54,7 @@ export async function saveMediaHub(data) {
   );
   await logActivity(admin.email, `media.${intent}`, "Media hub", { status: intent });
   revalidatePath("/media");
+  revalidatePath("/media/fact-sheet");
+  revalidatePath("/media/boilerplates");
   await backWith("/media", "ok", intent === "published" ? "Media hub published." : "Media hub draft saved.");
 }
