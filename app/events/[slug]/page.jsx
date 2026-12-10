@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import EventsView from "../../components/EventsView";
 import { currentSlugFor, loadEvent, loadEventPhotos } from "../../lib/publicEvents";
@@ -6,8 +7,11 @@ import { EVENTS_URL } from "../../lib/eventsHost.mjs";
 import { SITE_NAME, SITE_URL } from "../../lib/siteSeo.mjs";
 import { eventUrl, formatWhen } from "../../lib/share.mjs";
 
-// Rendered on first visit and refreshed hourly, or straight away when an admin saves.
+// Rendered on first visit and refreshed every five minutes, or straight away when an admin saves.
 export const revalidate = 300;
+
+// The metadata and page read the same event during one render.
+const eventForRender = cache(loadEvent);
 
 const absolute = (path) => (path?.startsWith("http") ? path : `${EVENTS_URL}${path}`);
 
@@ -19,7 +23,7 @@ function description(event) {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const event = await loadEvent(slug);
+  const event = await eventForRender(slug);
   if (!event) return { title: `Event not found | ${SITE_NAME}`, robots: { index: false } };
   const title = `${event.title} | ${SITE_NAME}`;
   const image = event.image
@@ -62,7 +66,7 @@ function structuredData(event) {
 
 export default async function EventPage({ params }) {
   const { slug } = await params;
-  const event = await loadEvent(slug);
+  const event = await eventForRender(slug);
   if (!event) {
     // An address the event used before it was renamed: send people on.
     // On the events host the proxy then trims /events/ from the path.
