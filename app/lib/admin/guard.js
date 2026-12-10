@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { isAdminHost } from "../adminHost.mjs";
@@ -18,12 +19,15 @@ export async function adminHref(path = "/") {
 
 export class Forbidden extends Error {}
 
+// Share the identity lookup between the layout and page during this render only.
+const currentPageAdmin = cache(currentAdmin);
+
 /**
  * For pages: the signed-in admin with `capability`, or a redirect to sign-in.
  * An admin without the capability gets `null` so the page can say so plainly.
  */
 export async function pageAdmin(capability) {
-  const admin = await currentAdmin();
+  const admin = await currentPageAdmin();
   if (!admin) redirect(await adminHref("/sign-in"));
   if (capability && !can(admin, capability)) return { admin, allowed: false };
   return { admin, allowed: true };

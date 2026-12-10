@@ -106,9 +106,16 @@ export default function Scanner({ base = "", eventId, title, confirmed, initialC
     } catch { /* The list is a convenience; scanning keeps working without it. */ }
   }, [eventId]);
   useEffect(() => {
-    loadList();
-    const timer = window.setInterval(loadList, 30_000);
-    return () => window.clearInterval(timer);
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") loadList();
+    };
+    refreshIfVisible();
+    const timer = window.setInterval(refreshIfVisible, 30_000);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+    };
   }, [loadList]);
 
   function playSuccessSound() {
