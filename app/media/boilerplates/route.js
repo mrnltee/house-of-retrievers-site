@@ -5,7 +5,8 @@
 import { loadPublishedMediaContent } from "../../lib/mediaHubStore";
 import { boilerplatesText, pressKitFrom } from "../../lib/mediaPressKit.mjs";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 3600;
 
 export async function GET() {
   const kit = pressKitFrom(await loadPublishedMediaContent());
@@ -13,7 +14,6 @@ export async function GET() {
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
       "Content-Disposition": 'attachment; filename="house-of-retrievers-boilerplates.txt"',
-      "Cache-Control": "no-store",
     },
   });
 }

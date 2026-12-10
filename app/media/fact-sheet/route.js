@@ -10,7 +10,8 @@ import { loadPublishedMediaContent } from "../../lib/mediaHubStore";
 import { pressKitFrom } from "../../lib/mediaPressKit.mjs";
 import { loadInstagramCounts } from "../../lib/instagramCounts";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
+export const revalidate = 3600;
 
 const INK = "#0D0D0D";
 const GOLD = "#7A5A1C";
@@ -79,7 +80,6 @@ export async function GET() {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": 'inline; filename="house-of-retrievers-fact-sheet.pdf"',
-      "Cache-Control": "no-store",
     },
   });
 }
