@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CARDS_PER_CALL, MESSAGE, SUBJECT, cardsFor, christmasEmail, christmasGreeting, christmasList, readCards } from "./christmasCard.mjs";
+import { CARDS_PER_CALL, FOOTER, MESSAGE, SUBJECT, cardsFor, christmasEmail, christmasGreeting, christmasList, readCards } from "./christmasCard.mjs";
 
 const person = (over) => ({ id: "p1", kind: "Member", name: "Juan dela Cruz", email: "juan@example.com", membership: "active", furbaby_name: "Mochi", ...over });
 const signup = (over) => ({ id: "r1", name: "Juan dela Cruz", email: "juan@example.com", furbaby_name: "Mochi", status: "confirmed", fee_status: "paid", fee_required: true, event_title: "Pack walk", event_date: "2026-11-01", ...over });
@@ -60,9 +60,9 @@ test("a shared email gets one card together, or one each", () => {
 
 test("posted cards are checked before anything is sent", () => {
   const ok = { id: "a", keys: ["a|b", "a|b"], greeting: " Dear  Juan, ", message: "Hi" };
-  assert.deepEqual(readCards([ok]).cards, [{ id: "a", keys: ["a|b"], subject: SUBJECT, greeting: "Dear Juan,", message: "Hi" }], "no subject sent: the standard one");
+  assert.deepEqual(readCards([ok]).cards, [{ id: "a", keys: ["a|b"], subject: SUBJECT, greeting: "Dear Juan,", message: "Hi", footer: FOOTER }], "no subject or footer sent: the standard ones");
   assert.equal(readCards([{ ...ok, subject: " Merry\r\nChristmas " }]).cards[0].subject, "Merry Christmas", "a subject is one line");
-  for (const bad of [null, [], [{ ...ok, keys: [] }], [{ ...ok, subject: " " }], [{ ...ok, subject: "x".repeat(151) }], [{ ...ok, greeting: " " }], [{ ...ok, message: "" }], [{ ...ok, greeting: "x".repeat(241) }], Array(CARDS_PER_CALL + 1).fill(ok)]) assert.ok(readCards(bad).error);
+  for (const bad of [null, [], [{ ...ok, keys: [] }], [{ ...ok, footer: " " }], [{ ...ok, footer: "[Here](javascript:alert(1))" }], [{ ...ok, footer: "x".repeat(601) }], [{ ...ok, subject: " " }], [{ ...ok, subject: "x".repeat(151) }], [{ ...ok, greeting: " " }], [{ ...ok, message: "" }], [{ ...ok, greeting: "x".repeat(241) }], Array(CARDS_PER_CALL + 1).fill(ok)]) assert.ok(readCards(bad).error);
 });
 
 test("the email escapes what people typed and has no empty placeholders", () => {
@@ -75,4 +75,12 @@ test("the email escapes what people typed and has no empty placeholders", () => 
   const own = christmasEmail({ subject: "Salamat & Merry Christmas" });
   assert.ok(own.subject === "Salamat & Merry Christmas" && own.html.includes("<title>Salamat &amp; Merry Christmas</title>"));
   assert.match(mail.html, /src="https:\/\/www\.houseofretrieversph\.org\/email\/christmas-2026\.jpg"/);
+});
+
+test("the footer keeps bold, italics and links, and escapes the rest", () => {
+  const standard = christmasEmail();
+  assert.ok(standard.html.includes("<strong>The House of Retrievers’ Society, Inc.</strong>") && standard.html.includes('href="https://www.instagram.com/houseofretrieversph/"'));
+  assert.ok(!/\*\*|\]\(/.test(standard.html + standard.text), "no markup left showing");
+  const own = christmasEmail({ footer: "**Shey** & <i>team</i>" }).html;
+  assert.ok(own.includes("<strong>Shey</strong> &amp; &lt;i&gt;team&lt;/i&gt;"));
 });

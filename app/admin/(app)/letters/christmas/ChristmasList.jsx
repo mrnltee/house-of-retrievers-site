@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CARDS_PER_CALL, CARD_LIMITS, MESSAGE, SUBJECT, cardsFor, christmasEmail } from "../../../../lib/christmasCard.mjs";
+import { CARDS_PER_CALL, CARD_LIMITS, FOOTER, MESSAGE, SUBJECT, cardsFor, christmasEmail } from "../../../../lib/christmasCard.mjs";
 import { EMAIL_LIMITS } from "../../../../lib/emailUsage.mjs";
 import { statusHint, statusLabel, statusTone } from "../../../../lib/letterSends.mjs";
 import { sendChristmasCards, testChristmasCard } from "../../../christmasActions";
@@ -32,7 +32,7 @@ const SORTS = {
 
 /**
  * The card's recipients as one table: search, filter, sort, tick. People sharing an email get one card together or
- * one each; every card's subject, greeting and message can be changed. Changes stay on this page until they're sent.
+ * one each; every card's subject, greeting and message can be changed, and the footer for all of them. Changes stay on this page until they're sent.
  */
 export default function ChristmasList({ people, base, ready, copyTo, usage }) {
   const router = useRouter();
@@ -43,6 +43,7 @@ export default function ChristmasList({ people, base, ready, copyTo, usage }) {
   const [ticked, setTicked] = useState(() => new Set(people.filter((p) => p.ready).map((p) => p.key)));
   const [separate, setSeparate] = useState(() => new Set());
   const [edits, setEdits] = useState({});
+  const [footer, setFooter] = useState(FOOTER);
   const [copyHor, setCopyHor] = useState(true);
   const [open, setOpen] = useState("");
   const [progress, setProgress] = useState(null);
@@ -51,7 +52,7 @@ export default function ChristmasList({ people, base, ready, copyTo, usage }) {
 
   const can = (p) => Boolean(p.email) && !p.sent;
   const picked = people.filter((p) => can(p) && ticked.has(p.key));
-  const withEdit = (card) => ({ ...card, subject: SUBJECT, message: MESSAGE, ...edits[card.id], edited: Boolean(edits[card.id]) });
+  const withEdit = (card) => ({ ...card, subject: SUBJECT, message: MESSAGE, footer, ...edits[card.id], edited: Boolean(edits[card.id]) });
   const cards = cardsFor(picked, separate).map(withEdit);
   // The card a row is on: with the others ticked at that email, or on its own when it isn't ticked.
   const cardOf = (p) => cards.find((c) => c.people.some((x) => x.key === p.key)) || withEdit(cardsFor([p], new Set([p.email]))[0]);
@@ -72,14 +73,15 @@ export default function ChristmasList({ people, base, ready, copyTo, usage }) {
   const allTicked = tickable.length > 0 && tickable.every((p) => ticked.has(p.key));
 
   const edited = cards.some((c) => c.edited);
+  const unsent = edited || (footer !== FOOTER && cards.length > 0);
   const ownSubjects = cards.filter((c) => c.subject !== SUBJECT).length;
   const sending = Boolean(progress);
   useEffect(() => {
-    if (!edited && !sending) return undefined;
+    if (!unsent && !sending) return undefined;
     const warn = (e) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [edited, sending]);
+  }, [unsent, sending]);
 
   function tick(list, on) {
     setTicked((old) => { const next = new Set(old); for (const p of list) if (on) next.add(p.key); else next.delete(p.key); return next; });
@@ -97,7 +99,7 @@ export default function ChristmasList({ people, base, ready, copyTo, usage }) {
       setProgress({ at: i, of: cards.length });
       const lot = cards.slice(i, i + CARDS_PER_CALL);
       let r;
-      try { r = await sendChristmasCards(lot.map((c) => ({ id: c.id, keys: c.people.map((p) => p.key), subject: c.subject, greeting: c.greeting, message: c.message })), copyHor); }
+      try { r = await sendChristmasCards(lot.map((c) => ({ id: c.id, keys: c.people.map((p) => p.key), subject: c.subject, greeting: c.greeting, message: c.message, footer: c.footer })), copyHor); }
       catch { r = { error: "The connection dropped. Anyone who already got the card is marked below; press Send for the rest." }; }
       if (r.error) { done.note = r.error; break; }
       done.sent += r.sent.length;
@@ -224,7 +226,7 @@ export default function ChristmasList({ people, base, ready, copyTo, usage }) {
             <ConfirmButton
               className="btn gold" disabled={!cards.length || !ready} formAction={() => { setTimeout(sendAll); }}
               title={`Send ${plural(cards.length, "Christmas card")}?`} yes={`Yes, send ${cards.length === 1 ? "it" : "them"}`}
-              items={[ownSubjects ? `Subject: your own on ${plural(ownSubjects, "card")}${ownSubjects < cards.length ? `, “${SUBJECT}” on the rest` : ""}` : `Subject: ${SUBJECT}`, `${plural(cards.length, "email")} to ${plural(picked.length, "person", "people")}`, ...(edited ? [`${plural(cards.filter((c) => c.edited).length, "card")} with your own wording`] : []), copyHor && copyTo ? `HoR's inbox is copied in on each one (${copyTo})` : "HoR's inbox isn't copied in", "Anyone who already has the card is skipped"]}
+              items={[ownSubjects ? `Subject: your own on ${plural(ownSubjects, "card")}${ownSubjects < cards.length ? `, “${SUBJECT}” on the rest` : ""}` : `Subject: ${SUBJECT}`, `${plural(cards.length, "email")} to ${plural(picked.length, "person", "people")}`, ...(edited ? [`${plural(cards.filter((c) => c.edited).length, "card")} with your own wording`] : []), ...(footer !== FOOTER ? ["Your own footer on every card"] : []), copyHor && copyTo ? `HoR's inbox is copied in on each one (${copyTo})` : "HoR's inbox isn't copied in", "Anyone who already has the card is skipped"]}
               note={`${emails > left ? `That's ${emails} emails and only ${left} can go out ${until}, so the send stops there. ` : ""}Emails can't be taken back once they're sent.`}
             >Send {plural(cards.length, "card")}</ConfirmButton>
           </>
@@ -232,7 +234,7 @@ export default function ChristmasList({ people, base, ready, copyTo, usage }) {
       </form>
 
       {openPerson && (
-        <CardDialog key={cardOf(openPerson).id} card={cardOf(openPerson)} person={openPerson} together={!separate.has(openPerson.email)} ready={ready}
+        <CardDialog key={cardOf(openPerson).id} card={cardOf(openPerson)} person={openPerson} together={!separate.has(openPerson.email)} ready={ready} onFooter={setFooter}
           onSplit={(on) => split(openPerson.email, on)} onClose={() => setOpen("")}
           onEdit={(change) => setEdits((old) => { const next = { ...old }; if (change) next[cardOf(openPerson).id] = change; else delete next[cardOf(openPerson).id]; return next; })} />
       )}
@@ -241,17 +243,17 @@ export default function ChristmasList({ people, base, ready, copyTo, usage }) {
 }
 
 /** One card: its wording beside the email as it will arrive. Changes are kept as they're typed. */
-function CardDialog({ card, person, together, ready, onSplit, onEdit, onClose }) {
+function CardDialog({ card, person, together, ready, onSplit, onEdit, onFooter, onClose }) {
   const dialog = useRef(null);
   const [test, setTest] = useState(null);
   useEffect(() => { if (!dialog.current.open) dialog.current.showModal(); }, []);
   const change = (field, value) => onEdit({ subject: card.subject, greeting: card.greeting, message: card.message, [field]: value });
   // The picture comes from this site, so it shows before the card is live on the public one.
-  const html = christmasEmail({ subject: card.subject, greeting: card.greeting, message: card.message, imageUrl: "/email/christmas-2026.jpg" }).html;
+  const html = christmasEmail({ subject: card.subject, greeting: card.greeting, message: card.message, footer: card.footer, imageUrl: "/email/christmas-2026.jpg" }).html;
   const names = card.people.map((p) => p.name);
   async function sendTest() {
     setTest({ ok: "Sending the test…" });
-    setTest(await testChristmasCard({ id: card.id, keys: card.people.map((p) => p.key), subject: card.subject, greeting: card.greeting, message: card.message }).catch(() => ({ error: "The test didn't go through. Try again." })));
+    setTest(await testChristmasCard({ id: card.id, keys: card.people.map((p) => p.key), subject: card.subject, greeting: card.greeting, message: card.message, footer: card.footer }).catch(() => ({ error: "The test didn't go through. Try again." })));
   }
   return (
     <dialog ref={dialog} className="confirm-dialog edit-dialog xmas-dialog" aria-labelledby="xmas-title" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -277,7 +279,13 @@ function CardDialog({ card, person, together, ready, onSplit, onEdit, onClose })
             <label className="field"><span>Greeting</span><input type="text" value={card.greeting} maxLength={CARD_LIMITS.greeting} required onChange={(e) => change("greeting", e.target.value)} /></label>
             <label className="field"><span>Message <small>Leave an empty line to start a new paragraph.</small></span><textarea rows={15} value={card.message} maxLength={CARD_LIMITS.message} required onChange={(e) => change("message", e.target.value)} /></label>
             {card.edited && <button type="button" className="linkish small" data-confirm="not-needed-read-only" onClick={() => onEdit(null)}>Go back to the standard wording</button>}
-            <p className="small muted">Changes are kept on this page until the card is sent. Only {names.length > 1 ? "their" : `${names[0]}'s`} card changes.</p>
+            <details className="xmas-footer">
+              <summary><strong>Footer</strong> <span className="small muted">Same on every card</span><Icon name="chevronDown" /></summary>
+              <label className="field"><span className="sr-only">Footer</span><textarea rows={10} value={card.footer} maxLength={CARD_LIMITS.footer} required aria-describedby="xmas-footer-help" onChange={(e) => onFooter(e.target.value)} /></label>
+              <p id="xmas-footer-help" className="small muted">Write **bold**, *italic* and links as [text](https://…). Each line stays a line.</p>
+              {card.footer !== FOOTER && <button type="button" className="linkish small" data-confirm="not-needed-read-only" onClick={() => onFooter(FOOTER)}>Go back to the standard footer</button>}
+            </details>
+            <p className="small muted">The subject, greeting and message change only {names.length > 1 ? "their" : `${names[0]}'s`} card; the footer changes every card. Changes are kept on this page until the cards are sent.</p>
             <div className="xmas-dialog-actions">
               <button type="button" className="btn dark" data-confirm="not-needed-read-only" onClick={() => dialog.current.close()}>Done</button>
               <ConfirmButton className="btn ghost" disabled={!ready} title="Send yourself a test?" yes="Yes, send the test" items={["This card goes to your own email address, marked [Test]", `Nothing goes to ${and(names)}`]}

@@ -1,5 +1,6 @@
 import { splitFurbabyNames } from "./attendeeNames.mjs";
 import { peopleMatch } from "./admin/people.mjs";
+import { EMAIL_FRAME_LIMITS, cleanEmailFrame, frameHtml, frameText } from "./emailTemplates.mjs";
 import { reminderEligibility } from "./eventReminders.mjs";
 import { HOME_URL } from "./siteSeo.mjs";
 
@@ -14,7 +15,7 @@ export const CHRISTMAS_IMAGE = `${HOME_URL.replace(/\/$/, "")}/email/christmas-2
 export const CHRISTMAS_RIGHTS = ["letters:edit", "people:view", "registrations:view"];
 /** Cards per server call; the page sends the next lot until everyone picked is done. */
 export const CARDS_PER_CALL = 10;
-export const CARD_LIMITS = { subject: 150, greeting: 240, message: 1200 };
+export const CARD_LIMITS = { subject: 150, greeting: 240, message: 1200, footer: EMAIL_FRAME_LIMITS.footer };
 
 const ORG = "The House of Retrievers’ Society, Inc.";
 export const SUBJECT = "🐾 This one’s for you";
@@ -29,6 +30,12 @@ export const MESSAGE = [
   "We can’t wait for more walks, more belly rubs, and more time together in the new year. Come as you are. We saved you a spot.",
 ].join("\n\n");
 const CLOSING = "Merry Christmas from the whole pack";
+/** The same on every card. Written like the other emails' footer: **bold**, *italic*, [text](https://…). */
+export const FOOTER = `We’d love to hear from you. Just hit reply.
+
+**${ORG}**
+*Paws for a Purpose*
+[Website](${HOME_URL}) · [Instagram](https://www.instagram.com/houseofretrieversph/) · [Facebook](https://www.facebook.com/houseofretrieversph)`;
 const ALT = `${HEADLINE} Nine illustrated dogs, two Aspins among them, sit in a row with a gap left open between them, under a Filipino parol.`;
 
 const tidy = (v) => String(v ?? "").trim().replace(/\s+/g, " ");
@@ -125,26 +132,28 @@ export function cardsFor(people, separate = new Set()) {
   return [...cards.values()].map((c) => ({ ...c, greeting: christmasGreeting(c.people) }));
 }
 
-/** What the page posted → [{ keys, subject, greeting, message }], or { error }. Emails are never taken from the page. */
+/** What the page posted → [{ keys, subject, greeting, message, footer }], or { error }. Emails are never taken from the page. */
 export function readCards(input) {
   const list = Array.isArray(input) ? input : [];
   if (!list.length || list.length > CARDS_PER_CALL) return { error: "Pick who gets the card first." };
   const cards = [];
   for (const c of list) {
     const keys = [...new Set((Array.isArray(c?.keys) ? c.keys : []).filter((k) => typeof k === "string"))];
-    // A page opened before the subject could be edited sends none: that card keeps the standard one.
+    // A page opened before the subject and footer could be edited sends neither: those cards keep the standard ones.
     const subject = c?.subject === undefined ? SUBJECT : tidy(c.subject);
     const greeting = tidy(c?.greeting);
     const message = String(c?.message ?? "").replace(/\r\n?/g, "\n").trim();
-    if (!keys.length || !subject || !greeting || !message) return { error: "A card is missing its subject, greeting or message." };
+    const { frame, error } = cleanEmailFrame({ footer: c?.footer === undefined ? FOOTER : c.footer });
+    if (error) return { error };
+    if (!keys.length || !subject || !greeting || !message || !frame.footer) return { error: "A card is missing its subject, greeting, message or footer." };
     if (subject.length > CARD_LIMITS.subject || greeting.length > CARD_LIMITS.greeting || message.length > CARD_LIMITS.message) return { error: "A subject, greeting or message is too long." };
-    cards.push({ id: String(c.id || keys[0]), keys, subject, greeting, message });
+    cards.push({ id: String(c.id || keys[0]), keys, subject, greeting, message, footer: frame.footer });
   }
   return { cards };
 }
 
 /** { subject, html, text } for sendEmail(). A blank line in `message` starts a new paragraph. */
-export function christmasEmail({ subject = SUBJECT, greeting = "Dear friend,", message = MESSAGE, imageUrl = CHRISTMAS_IMAGE } = {}) {
+export function christmasEmail({ subject = SUBJECT, greeting = "Dear friend,", message = MESSAGE, footer = FOOTER, imageUrl = CHRISTMAS_IMAGE } = {}) {
   const font = "font-family:'Trebuchet MS',Arial,sans-serif;";
   const paragraphs = message.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
     .map((p) => `<p style="margin:0 0 20px;${font}font-size:18px;line-height:1.65;color:#FBF0D8">${esc(p).replace(/\n/g, "<br>")}</p>`).join("\n");
@@ -170,7 +179,7 @@ export function christmasEmail({ subject = SUBJECT, greeting = "Dear friend,", m
 ${paragraphs}
 <p style="margin:0 0 20px;${font}font-size:18px;line-height:1.5;font-weight:bold;color:#F9D98C">${esc(CLOSING).replace(/ (?=\S+$)/, "&nbsp;")}</p>
 </td></tr>
-<tr><td style="padding:12px 32px 36px;text-align:left;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.6;color:#F4DDBD">${esc(ORG)}<br>Reply to this email to reach the team.</td></tr>
+<tr><td style="padding:8px 32px 36px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #C9745A;padding-top:20px;text-align:left;${font}font-size:15px;line-height:1.7;color:#F4DDBD">${frameHtml(footer, "#F9D98C")}</td></tr></table></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -178,6 +187,6 @@ ${paragraphs}
 </body>
 </html>
 `;
-  const text = [greeting, HEADLINE, message, CLOSING, `${ORG}\nReply to this email to reach the team.`].join("\n\n") + "\n";
+  const text = [greeting, HEADLINE, message, CLOSING, frameText(footer)].join("\n\n") + "\n";
   return { subject, html, text };
 }

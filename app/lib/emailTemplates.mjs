@@ -156,12 +156,12 @@ export function cleanEmailFrame(input = {}) {
   return { frame };
 }
 
-const frameHtml = (text) => esc(text)
-  .replace(FRAME_LINK, (_, label, href) => `<a class="em-link" href="${href}" style="color:#7A5C1F">${label}</a>`)
+export const frameHtml = (text, link = "#7A5C1F") => esc(text)
+  .replace(FRAME_LINK, (_, label, href) => `<a class="em-link" href="${href}" style="color:${link}">${label}</a>`)
   .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
   .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>")
   .replace(/\n/g, "<br>");
-const frameText = (text) => String(text).replace(FRAME_LINK, (_, label, href) => (label === href ? href : `${label} (${href})`)).replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1$2");
+export const frameText = (text) => String(text).replace(FRAME_LINK, (_, label, href) => (label === href ? href : `${label} (${href})`)).replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1$2");
 const STANDARD_TEXT = {
   signoff: SIGNOFF.map((line) => line.replace(/<[^>]+>/g, "")).join("\n"),
   footers: [`THORSI · ${ORG}\nReply to this email to reach the team.`, `${ORG} · ${HOME_URL}\nReply to this email to reach the team.`],

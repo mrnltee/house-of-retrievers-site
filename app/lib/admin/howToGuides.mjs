@@ -678,7 +678,7 @@ Object.assign(GUIDES, {
   "christmas-send": { title: "Send the Christmas card", steps: [
     step(XMAS, "search", "Everyone on People and everyone from past events is here. Find someone by name, furbaby or email.", { act: "type", text: "Mochi" }),
     step(XMAS, "split1", "Two people on one email get one card together. Send one each gives each person their own.", { act: "click" }),
-    step(XMAS, "edit1", "Preview & edit shows the card as it will arrive. Change its subject, greeting or message, or send yourself a test.", { act: "click" }),
+    step(XMAS, "edit1", "Preview & edit shows the card as it will arrive. Change its subject, greeting or message, or the footer on every card, or send yourself a test.", { act: "click" }),
     step(XMAS, "send", "Untick anyone you'd rather leave out, then press Send.", { act: "click" }),
     step(P(XMAS, { confirm: { title: "Send 2 Christmas cards?", note: "Emails can't be taken back once they're sent.", yes: "Yes, send them" } }), "confirm", "Confirm. Keep the page open until it says how many went out.", { act: "click" }),
   ] },

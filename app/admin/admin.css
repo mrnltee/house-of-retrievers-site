@@ -2524,6 +2524,13 @@ a.reg-people:hover, a.reg-people:focus-visible { text-decoration: underline; tex
 .xmas-edit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
 .xmas-edit .template-frame { height: min(640px, calc(100dvh - 220px)); }
 .xmas-edit .form > .linkish { justify-self: start; min-height: 32px; }
+.xmas-footer { border: 1px solid var(--a-line); border-radius: 14px; padding: 0 14px; }
+.xmas-footer summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; list-style: none; }
+.xmas-footer summary::-webkit-details-marker { display: none; }
+.xmas-footer summary .icon { margin-left: auto; }
+.xmas-footer[open] summary .icon { transform: rotate(180deg); }
+.xmas-footer[open] { padding-bottom: 14px; }
+.xmas-footer p { margin: 8px 0 0; }
 .xmas-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 @media (max-width: 820px) {
   .xmas-edit { grid-template-columns: minmax(0, 1fr); }
