@@ -311,7 +311,7 @@ export const HOUSE_DEFAULT = {
     style: { padding: [20, 28, 26, 28], align: "center" },
     blocks: [
       { type: "divider", color: "#ede7d8", thickness: 1, style: { margin: [0, 0, 14, 0] } },
-      { type: "text", size: 13, color: "#6b6960", style: { align: "center" }, html: `<p><strong>${escHtml(LEGAL.org.toUpperCase().replace(" INC.", ", INC."))}</strong><br>SEC Registration: ${escHtml(LEGAL.sec)}<br><a href="https://${LEGAL.website}/" target="_blank">${escHtml(LEGAL.website)}</a></p><p>Reply to this email to reach the team.</p>` },
+      { type: "text", size: 13, color: "#6b6960", style: { align: "center" }, html: `<p><strong>${escHtml(LEGAL.org.toUpperCase())}</strong><br>SEC Registration: ${escHtml(LEGAL.sec)}<br><a href="https://${LEGAL.website}/" target="_blank">${escHtml(LEGAL.website)}</a></p><p>Reply to this email to reach the team.</p>` },
     ],
   },
 };

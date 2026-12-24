@@ -342,7 +342,7 @@ function drawLetter(blocks, { title = "House of Retrievers letter", signature = 
       doc.moveTo(left, y - 8).lineTo(left + width, y - 8).lineWidth(0.5).strokeColor("#8A8073").stroke();
       const line = (text, at, bold) => doc.font(bold ? "Helvetica-Bold" : "Helvetica").fontSize(bold ? 7.5 : 6.5).fillColor(INK)
         .text(text, left, at, { width, align: "center", lineBreak: false });
-      line(LEGAL.org.toUpperCase().replace(" INC.", ", INC."), y, true);
+      line(LEGAL.org.toUpperCase(), y, true);
       line(`SEC Registration: ${LEGAL.sec}`, y + 9.5);
       line(`https://${LEGAL.website}/`, y + 17.5);
     }

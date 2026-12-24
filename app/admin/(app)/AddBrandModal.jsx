@@ -58,8 +58,9 @@ export default function AddBrandModal({ base = "" }) {
   const data = state?.data;
   const event = data?.prefill?.event;
 
+  // Dialogs inside this window (confirm, How it works, edit wording) and file pickers send their close and cancel here too.
   return (
-    <dialog ref={dialog} className="send-modal brand-modal" aria-labelledby="brand-modal-title" onCancel={(e) => { e.preventDefault(); close(); }} onClose={() => state && close()}>
+    <dialog ref={dialog} className="send-modal brand-modal" aria-labelledby="brand-modal-title" onCancel={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); close(); }} onClose={(e) => { if (e.target === e.currentTarget && state) close(); }}>
       <div className="send-modal-head">
         <h2 id="brand-modal-title">Add a brand</h2>
         <HowTo guide="add-brand" />

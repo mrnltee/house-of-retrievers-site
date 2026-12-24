@@ -75,8 +75,9 @@ export default function SendLetterModal({ base = "" }) {
   const here = typeof window === "undefined" ? "" : `${window.location.pathname.slice(base.length) || "/"}${window.location.search}`;
   const props = state?.data?.props;
 
+  // Dialogs inside this window (confirm, How it works, edit wording) and file pickers send their close and cancel here too.
   return (
-    <dialog ref={dialog} className="send-modal" aria-labelledby="send-modal-title" onCancel={(e) => { e.preventDefault(); close(); }} onClose={() => state && close()}>
+    <dialog ref={dialog} className="send-modal" aria-labelledby="send-modal-title" onCancel={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); close(); }} onClose={(e) => { if (e.target === e.currentTarget && state) close(); }}>
       <div className="send-modal-head">
         <h2 id="send-modal-title">Send a letter</h2>
         {/* Brand sends get the brand guides; other lists get sending a letter and writing your own email. */}

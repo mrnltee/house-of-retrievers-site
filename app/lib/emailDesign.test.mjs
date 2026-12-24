@@ -112,3 +112,9 @@ test("bold, italic and underline written as styles (Chrome, Google Docs) are kep
   assert.equal(cleanHtml('<span style="text-decoration: underline;">U</span>'), "<u>U</u>");
   assert.equal(cleanHtml('<b style="font-weight:normal;" id="docs-internal-guid-1"><span style="font-weight:400">plain</span> <span style="font-weight:700">bold</span></b>'), "plain <strong>bold</strong>");
 });
+
+test("the standard footer writes the society's name as registered, with one comma", async () => {
+  const { renderDesign, HOUSE_DEFAULT } = await import("./emailDesign.mjs");
+  const { html } = renderDesign(cleanDoc({}).doc, { house: HOUSE_DEFAULT, subject: "x" });
+  assert.match(html, /RETRIEVERS’ SOCIETY, INC\./);
+});
