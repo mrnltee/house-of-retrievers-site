@@ -14,7 +14,7 @@ export const CHRISTMAS_IMAGE = `${HOME_URL.replace(/\/$/, "")}/email/christmas-2
 export const CHRISTMAS_RIGHTS = ["letters:edit", "people:view", "registrations:view"];
 /** Cards per server call; the page sends the next lot until everyone picked is done. */
 export const CARDS_PER_CALL = 10;
-export const CARD_LIMITS = { greeting: 240, message: 1200 };
+export const CARD_LIMITS = { subject: 150, greeting: 240, message: 1200 };
 
 const ORG = "The House of Retrievers’ Society, Inc.";
 export const SUBJECT = "We saved you a spot";
@@ -125,24 +125,26 @@ export function cardsFor(people, separate = new Set()) {
   return [...cards.values()].map((c) => ({ ...c, greeting: christmasGreeting(c.people) }));
 }
 
-/** What the page posted → [{ keys, greeting, message }], or { error }. Emails are never taken from the page. */
+/** What the page posted → [{ keys, subject, greeting, message }], or { error }. Emails are never taken from the page. */
 export function readCards(input) {
   const list = Array.isArray(input) ? input : [];
   if (!list.length || list.length > CARDS_PER_CALL) return { error: "Pick who gets the card first." };
   const cards = [];
   for (const c of list) {
     const keys = [...new Set((Array.isArray(c?.keys) ? c.keys : []).filter((k) => typeof k === "string"))];
+    // A page opened before the subject could be edited sends none: that card keeps the standard one.
+    const subject = c?.subject === undefined ? SUBJECT : tidy(c.subject);
     const greeting = tidy(c?.greeting);
     const message = String(c?.message ?? "").replace(/\r\n?/g, "\n").trim();
-    if (!keys.length || !greeting || !message) return { error: "A card is missing its greeting or message." };
-    if (greeting.length > CARD_LIMITS.greeting || message.length > CARD_LIMITS.message) return { error: "A greeting or message is too long." };
-    cards.push({ id: String(c.id || keys[0]), keys, greeting, message });
+    if (!keys.length || !subject || !greeting || !message) return { error: "A card is missing its subject, greeting or message." };
+    if (subject.length > CARD_LIMITS.subject || greeting.length > CARD_LIMITS.greeting || message.length > CARD_LIMITS.message) return { error: "A subject, greeting or message is too long." };
+    cards.push({ id: String(c.id || keys[0]), keys, subject, greeting, message });
   }
   return { cards };
 }
 
 /** { subject, html, text } for sendEmail(). A blank line in `message` starts a new paragraph. */
-export function christmasEmail({ greeting = "Dear friend,", message = MESSAGE, imageUrl = CHRISTMAS_IMAGE } = {}) {
+export function christmasEmail({ subject = SUBJECT, greeting = "Dear friend,", message = MESSAGE, imageUrl = CHRISTMAS_IMAGE } = {}) {
   const font = "font-family:'Trebuchet MS',Arial,sans-serif;";
   const paragraphs = message.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
     .map((p) => `<p style="margin:0 0 20px;${font}font-size:18px;line-height:1.65;color:#FBF0D8">${esc(p).replace(/\n/g, "<br>")}</p>`).join("\n");
@@ -153,7 +155,7 @@ export function christmasEmail({ greeting = "Dear friend,", message = MESSAGE, i
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark only">
 <meta name="supported-color-schemes" content="dark">
-<title>${esc(SUBJECT)}</title>
+<title>${esc(subject)}</title>
 <style>:root{color-scheme:dark only}</style>
 </head>
 <body style="margin:0;padding:0;background:#F5F1E6">
@@ -177,5 +179,5 @@ ${paragraphs}
 </html>
 `;
   const text = [greeting, HEADLINE, message, CLOSING, `${ORG}\nReply to this email to reach the team.`].join("\n\n") + "\n";
-  return { subject: SUBJECT, html, text };
+  return { subject, html, text };
 }
