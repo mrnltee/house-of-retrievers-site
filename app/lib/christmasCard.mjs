@@ -22,10 +22,11 @@ const PREHEADER = "Merry Christmas from the whole pack.";
 const HEADLINE = "There’s always room for one more.";
 // Owner, 24 Dec 2026. Not everyone on the list has come to an event or has a dog with them, so it doesn't assume either.
 export const MESSAGE = [
-  "Big dogs, small dogs, loud dogs, shy dogs, and the people who love them. A few retriever families started this HOUSE, and you made it a pack.",
-  "Thank you for showing up: for the walks and gatherings, for the help you gave, and for being kind to dogs and people you had only just met. Whether you came every time, came once or cheered us on from afar, it meant so much to us.",
-  "Our dogs show us how to love: stay close, and be happy every time someone comes through the door. That’s the love we’re sending you this Christmas.",
-  "We can’t wait for more walks, more belly rubs and more time together in the new year. The door is open to every dog. Come as you are. We saved you a spot.",
+  "Big dogs, small dogs, loud dogs, shy dogs, and the people who love them.",
+  "This HOUSE started with a few retriever families. It became a pack because you showed up.",
+  "Thank you for the walks and gatherings, for the help you gave, and for being kind to dogs and people you had only just met. Whether you came every time, came once, or cheered us on from afar, it meant so much to us.",
+  "Our dogs show us how to love: stay close and be happy every time someone comes through the door. That’s the love we’re sending you this Christmas.",
+  "We can’t wait for more walks, more belly rubs, and more time together in the new year. Come as you are. We saved you a spot.",
 ].join("\n\n");
 const CLOSING = "Merry Christmas from the whole pack";
 const ALT = `${HEADLINE} Nine illustrated dogs, two Aspins among them, sit in a row with a gap left open between them, under a Filipino parol.`;
