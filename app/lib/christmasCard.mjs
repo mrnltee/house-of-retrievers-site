@@ -60,12 +60,12 @@ function unique(names) {
   return names.map(tidy).filter((n) => n && !seen.has(norm(n)) && seen.add(norm(n)));
 }
 
-/** "Dear Juan and Mochi," for one person; "Dear Juan, Maria, Mochi and Fudge," when one email is for several. */
+/** Dogs first (owner, 24 Dec 2026): "Dear Mochi, Juan, & PAWmily,"; "Dear Juan & PAWmily," with no furbaby; everyone when one email is for several. */
 export function christmasGreeting(people = []) {
   const hoomans = unique(people.map((p) => firstName(p.name)));
-  if (!hoomans.length) return "Dear friend,";
-  const all = [...hoomans, ...unique(people.flatMap((p) => p.furbabies || []).map(nice))];
-  return `Dear ${all.length === 1 ? all[0] : `${all.slice(0, -1).join(", ")} and ${all.at(-1)}`},`;
+  const all = [...unique(people.flatMap((p) => p.furbabies || []).map(nice)), ...hoomans];
+  if (!all.length) return "Dear friend,";
+  return `Dear ${all.join(", ")}${all.length > 1 ? "," : ""} & PAWmily,`;
 }
 
 /** How a sign-up went, for the table. */

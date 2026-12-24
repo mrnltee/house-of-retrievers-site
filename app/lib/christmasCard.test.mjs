@@ -7,14 +7,14 @@ const signup = (over) => ({ id: "r1", name: "Juan dela Cruz", email: "juan@examp
 
 test("greets by first name and furbabies, and never with a blank", () => {
   const g = (name, ...furbabies) => christmasGreeting([{ name, furbabies }]);
-  assert.equal(g("Juan dela Cruz", "Mochi"), "Dear Juan and Mochi,");
-  assert.equal(g("Juan", "Khalee", "Audrey"), "Dear Juan, Khalee and Audrey,");
-  assert.equal(g(" JUAN  CRUZ ", "", "MOCHI"), "Dear Juan and Mochi,");
-  assert.equal(g("JP Santos"), "Dear JP,");
-  assert.equal(g("Ma. teresa Reyes"), "Dear Ma. Teresa,");
-  assert.equal(g("Lolo Ben Cruz", "Pao"), "Dear Lolo Ben and Pao,");
-  assert.equal(g("Tita"), "Dear Tita,");
-  assert.equal(g("", "Mochi"), "Dear friend,");
+  assert.equal(g("Juan dela Cruz", "Mochi"), "Dear Mochi, Juan, & PAWmily,");
+  assert.equal(g("Juan", "Khalee", "Audrey"), "Dear Khalee, Audrey, Juan, & PAWmily,");
+  assert.equal(g(" JUAN  CRUZ ", "", "MOCHI"), "Dear Mochi, Juan, & PAWmily,");
+  assert.equal(g("JP Santos"), "Dear JP & PAWmily,");
+  assert.equal(g("Ma. teresa Reyes"), "Dear Ma. Teresa & PAWmily,");
+  assert.equal(g("Lolo Ben Cruz", "Pao"), "Dear Pao, Lolo Ben, & PAWmily,");
+  assert.equal(g("Tita"), "Dear Tita & PAWmily,");
+  assert.equal(g("", "Mochi"), "Dear Mochi & PAWmily,");
   assert.equal(christmasGreeting(), "Dear friend,");
 });
 
@@ -53,9 +53,9 @@ test("a shared email gets one card together, or one each", () => {
   const list = christmasList({ registrations: [signup(), signup({ id: "r2", name: "Maria Cruz", furbaby_name: "Mochi, Pao" }), signup({ id: "r3", name: "Ben", email: "ben@example.com", furbaby_name: "" })] });
   const together = cardsFor(list);
   assert.equal(together.length, 2);
-  assert.equal(together.find((c) => c.id === "juan@example.com").greeting, "Dear Juan, Maria, Mochi and Pao,");
+  assert.equal(together.find((c) => c.id === "juan@example.com").greeting, "Dear Mochi, Pao, Juan, Maria, & PAWmily,");
   const apart = cardsFor(list, new Set(["juan@example.com"]));
-  assert.deepEqual(apart.map((c) => c.greeting), ["Dear Ben,", "Dear Juan and Mochi,", "Dear Maria, Mochi and Pao,"]);
+  assert.deepEqual(apart.map((c) => c.greeting), ["Dear Ben & PAWmily,", "Dear Mochi, Juan, & PAWmily,", "Dear Mochi, Pao, Maria, & PAWmily,"]);
 });
 
 test("posted cards are checked before anything is sent", () => {
