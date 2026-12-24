@@ -12,6 +12,9 @@ const read = () => {
 /** "christmas", "newyear" or null. Read in the browser, because pages are cached across the change of day. */
 export const useHoliday = () => useSyncExternalStore(subscribe, read, () => null);
 
+/** Someone is filling in a form, or the opening splash is up: the holiday pieces wait. */
+export const holidayWaits = () => Boolean(document.querySelector(".modal-backdrop, .brand-transition, dialog[open]"));
+
 /**
  * A hat for one logo dog, on the logo's own 1396 x 564 canvas. It is laid over the supplied artwork, which
  * stays as it is. Drawn for the Golden; the Labrador's head is her mirror image, so his is the same hat flipped.

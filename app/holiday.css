@@ -7,10 +7,25 @@
 /* The media hub's menu normally sits at 3, below the snow. */
 [data-holiday] .media-header { z-index: 20; }
 
-.holiday-toggle { position: fixed; z-index: 16; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; background: rgba(13,13,13,.62); color: white; }
+/* On computers the logo fills the header, so the hats touched the top of the screen. */
+@media (min-width: 901px) { [data-holiday] .site-header .brand-logo { transform: translateY(4px); } }
+
+.holiday-buttons { position: fixed; z-index: 16; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 8px; }
+.holiday-toggle { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; background: rgba(13,13,13,.62); color: white; }
 .holiday-toggle:hover { background: rgba(13,13,13,.86); }
 .holiday-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .holiday-toggle.is-off::after { content: ""; position: absolute; width: 26px; height: 2px; background: currentColor; transform: rotate(-45deg); box-shadow: 0 2px 0 rgba(13,13,13,.9); }
+
+/* Santa's sleigh, pulled by a Golden and a Lab, crossing just under the header. It lands after 10s: HolidaySanta.jsx. */
+.holiday-santa { position: fixed; top: 100px; left: 0; width: 290px; pointer-events: none; animation: santa-fly 10s linear both; }
+.holiday-santa img { display: block; width: 100%; height: auto; animation: santa-bob 1.6s ease-in-out infinite alternate; }
+.holiday-santa span { position: absolute; left: 26%; top: -10%; padding: .3em .7em .36em; border-radius: 1em 1em 1em .2em; background: #fff8e8; color: #a03521; box-shadow: 0 1px 4px rgba(13,13,13,.28); font: 400 clamp(12px, 1.1vw, 15px)/1 "DM Serif Display", serif; white-space: nowrap; transform-origin: 0 100%; animation: santa-says 2.6s 4.6s ease-out both; }
+/* The media hub's menu sits lower than the other pages' header. */
+body:has(.media-header) .holiday-santa { top: 172px; }
+body:has(dialog[open], .modal-backdrop) :is(.holiday-santa, .holiday-santa *) { animation-play-state: paused; }
+@keyframes santa-fly { from { transform: translateX(-105%); } to { transform: translateX(100vw); } }
+@keyframes santa-bob { from { transform: translateY(5px) rotate(1.5deg); } to { transform: translateY(-5px) rotate(-2deg); } }
+@keyframes santa-says { 0%, 100% { opacity: 0; transform: scale(.6); } 10%, 88% { opacity: 1; transform: none; } }
 
 /* The logo's hats on the opening splash. The heads there are clipped images, so the hats ride beside them. */
 .brand-transition-hat { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -33,9 +48,11 @@
 
 @media (max-width: 680px) {
   /* Looks 36px so it crowds the buttons less; still a 44px tap target. */
-  .holiday-toggle { left: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); border: 4px solid transparent; background-clip: padding-box; }
+  .holiday-buttons { left: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); gap: 0; }
+  .holiday-toggle { border: 4px solid transparent; background-clip: padding-box; }
+  .holiday-santa { top: 84px; width: 210px; }
   /* Clear of the event page's price and RSVP bar. */
-  body:has(.event-rsvp-bar) .holiday-toggle { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body:has(.event-rsvp-bar) .holiday-buttons { bottom: calc(96px + env(safe-area-inset-bottom)); }
   .holiday-pack { padding-inline: 0; }
 }
 

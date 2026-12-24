@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
-import { useHoliday } from "./Holiday";
+import { holidayWaits, useHoliday } from "./Holiday";
+import HolidaySanta from "./HolidaySanta";
 import { snowHere } from "../lib/holiday.mjs";
 
 const CALM = "(prefers-reduced-motion: reduce)";
@@ -161,7 +162,7 @@ function startSnow(canvas, look) {
     // Hold still behind dialogs and the opening splash: someone is filling in a form, and their blurred
     // backdrop would be redrawn on every frame.
     if (now >= lookAgain) {
-      still = Boolean(document.querySelector(".modal-backdrop, .brand-transition, dialog[open]"));
+      still = holidayWaits();
       lookAgain = now + 300;
     }
     if (still) return;
@@ -264,13 +265,16 @@ export default function HolidaySnow() {
     try { window.localStorage.setItem(SAVED, off ? "on" : "off"); } catch { /* storage blocked: it holds until the next page */ }
     setOff(!off);
   };
-  const label = `Turn ${off ? "on" : "off"} the ${look === "newyear" ? "confetti" : "snow"}`;
+  const label = `Turn ${off ? "on" : "off"} the ${look === "newyear" ? "confetti" : "snow and Santa"}`;
   return (
     <>
       {!off && <canvas ref={canvas} className="holiday-snow" aria-hidden="true" />}
-      <button type="button" className={`holiday-toggle${off ? " is-off" : ""}`} onClick={toggle} aria-label={label} title={label}>
-        <Icon name={look === "newyear" ? "party" : "snowflake"} size={20} />
-      </button>
+      <div className="holiday-buttons">
+        {!off && look === "christmas" && <HolidaySanta />}
+        <button type="button" className={`holiday-toggle${off ? " is-off" : ""}`} onClick={toggle} aria-label={label} title={label}>
+          <Icon name={look === "newyear" ? "party" : "snowflake"} size={20} />
+        </button>
+      </div>
     </>
   );
 }

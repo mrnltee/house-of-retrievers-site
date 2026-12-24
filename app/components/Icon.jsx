@@ -1,7 +1,7 @@
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight,
   ChevronUp, Download, Heart, Hourglass, MapPin, Menu, Pause, PartyPopper, PawPrint, PenLine, Play, RefreshCw, Share2, Snowflake, Sparkle, SquareParking, Star,
-  ThumbsDown, ThumbsUp, TriangleAlert, X,
+  ThumbsDown, ThumbsUp, TriangleAlert, Volume2, X,
 } from "lucide-react";
 
 /**
@@ -40,6 +40,7 @@ const ICONS = {
   play: Play,
   share: Share2,
   snowflake: Snowflake,
+  sound: Volume2,
   sparkle: Sparkle,
   star: Star,
   thumbsUp: ThumbsUp,
