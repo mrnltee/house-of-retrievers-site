@@ -3,13 +3,12 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CARDS_PER_CALL, CARD_LIMITS, MESSAGE, SUBJECT, cardsFor, christmasEmail } from "../../../../lib/christmasCard.mjs";
+import { EMAIL_LIMITS } from "../../../../lib/emailUsage.mjs";
 import { statusHint, statusLabel, statusTone } from "../../../../lib/letterSends.mjs";
 import { sendChristmasCards, testChristmasCard } from "../../../christmasActions";
 import Icon from "../../../../components/Icon";
 import ConfirmButton from "../../ConfirmButton";
 
-// shortcut: Resend's free plan sends 100 emails a day, each copy counted; change this if HoR's plan changes.
-const DAILY_EMAILS = 100;
 const day = (iso) => new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "Asia/Manila" }).format(new Date(iso));
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const and = (names) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`);
@@ -35,7 +34,7 @@ const SORTS = {
  * The card's recipients as one table: search, filter, sort, tick. People sharing an email get one card together or
  * one each; every card's greeting and message can be changed. Changes stay on this page until they're sent.
  */
-export default function ChristmasList({ people, base, ready, copyTo }) {
+export default function ChristmasList({ people, base, ready, copyTo, usage }) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
@@ -111,6 +110,9 @@ export default function ChristmasList({ people, base, ready, copyTo }) {
   }
 
   const emails = cards.length * (copyHor && copyTo ? 2 : 1);
+  // What Resend still takes today; a paid plan has no daily limit.
+  const left = usage ? usage.day.left ?? Infinity : EMAIL_LIMITS.day;
+  const until = `before ${usage?.resets || "8:00 AM"}`;
   const openPerson = people.find((p) => p.key === open);
 
   return (
@@ -215,14 +217,14 @@ export default function ChristmasList({ people, base, ready, copyTo }) {
             <div>
               <p aria-live="polite"><strong>{plural(cards.length, "card")}</strong> for {plural(picked.length, "person", "people")}</p>
               {copyTo && <label className="small xmas-copy"><input type="checkbox" checked={copyHor} onChange={(e) => setCopyHor(e.target.checked)} /> Copy HoR&apos;s inbox on every card</label>}
-              {emails > DAILY_EMAILS && <p className="small xmas-limit">That&apos;s {emails} emails{copyHor && copyTo ? ", counting the copies" : ""}. Resend sends {DAILY_EMAILS} a day, so today&apos;s send stops there and the rest stay ticked.</p>}
+              {emails > left && <p className="small xmas-limit">That&apos;s {emails} emails{copyHor && copyTo ? ", counting the copies" : ""}. Only {left} can go out {until}, so the send stops there and the rest stay ticked.</p>}
               {!ready && <p className="small">Email isn&apos;t set up here, so nothing can be sent.</p>}
             </div>
             <ConfirmButton
               className="btn gold" disabled={!cards.length || !ready} formAction={() => { setTimeout(sendAll); }}
               title={`Send ${plural(cards.length, "Christmas card")}?`} yes={`Yes, send ${cards.length === 1 ? "it" : "them"}`}
               items={[`Subject: ${SUBJECT}`, `${plural(cards.length, "email")} to ${plural(picked.length, "person", "people")}`, ...(edited ? [`${plural(cards.filter((c) => c.edited).length, "card")} with your own wording`] : []), copyHor && copyTo ? `HoR's inbox is copied in on each one (${copyTo})` : "HoR's inbox isn't copied in", "Anyone who already has the card is skipped"]}
-              note={`${emails > DAILY_EMAILS ? `That's ${emails} emails and Resend sends ${DAILY_EMAILS} a day, so today's send stops there. ` : ""}Emails can't be taken back once they're sent.`}
+              note={`${emails > left ? `That's ${emails} emails and only ${left} can go out ${until}, so the send stops there. ` : ""}Emails can't be taken back once they're sent.`}
             >Send {plural(cards.length, "card")}</ConfirmButton>
           </>
         )}

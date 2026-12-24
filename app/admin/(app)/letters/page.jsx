@@ -12,6 +12,9 @@ import HowTo from "../HowTo";
 import { LETTER_GUIDES } from "../../../lib/admin/howToGuides.mjs";
 import EditDialog from "../EditDialog";
 import ListSearch from "../ListSearch";
+import EmailLimit from "../EmailLimit";
+import { loadEmailUsage } from "../../../lib/emailUsageStore";
+import { horCopyAddress } from "../../../lib/horCopy.mjs";
 
 /**
  * Settings → Letters: HOR's letters (built-in and HOR's own), sent as a PDF with
@@ -53,6 +56,7 @@ export default async function LettersPage({ searchParams }) {
         )}
       </PageHead>
       <Flash params={params} />
+      <EmailLimit usage={await loadEmailUsage()} copied={Boolean(horCopyAddress())} />
 
       <details className="card letter-how">
         <summary><strong>How letters work</strong> <span className="small muted">· blanks, standard details and sending</span></summary>

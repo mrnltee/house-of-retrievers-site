@@ -1,4 +1,5 @@
 import { sql } from "../db";
+import { recordUsage } from "../emailUsageStore";
 
 /**
  * Optional alert emails through Resend (phase 2 sets RESEND_API_KEY and
@@ -18,6 +19,7 @@ export async function alertAdmins(subject, lines) {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: rows.map((r) => r.email), subject, text: lines.join("\n") }),
     });
+    await recordUsage(response, response.ok ? rows.length : 0);
     return response.ok;
   } catch {
     return false;

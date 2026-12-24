@@ -396,7 +396,10 @@ function RecipientTabs({ recipients, current, onPick, edited = () => false }) {
   const at = Math.max(0, recipients.findIndex((r) => r.ref === current));
   const go = (i) => onPick(recipients[(i + recipients.length) % recipients.length].ref);
   useEffect(() => {
-    strip.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // Sideways only: scrollIntoView also scrolled the send window down to the preview as it opened.
+    const row = strip.current?.getBoundingClientRect();
+    const tab = strip.current?.querySelector('[aria-selected="true"]')?.getBoundingClientRect();
+    if (tab) strip.current.scrollBy({ left: tab.left + tab.width / 2 - (row.left + row.width / 2) });
   }, [current]);
   function onKey(e) {
     const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: recipients.length - 1 }[e.key];

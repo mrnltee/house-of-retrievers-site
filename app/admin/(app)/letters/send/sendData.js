@@ -1,6 +1,8 @@
 import { listCustomTemplates, loadEmailFrame } from "../../../../lib/emailSettings";
 import { sql } from "../../../../lib/db";
 import { emailReady } from "../../../../lib/email";
+import { loadEmailUsage } from "../../../../lib/emailUsageStore";
+import { horCopyAddress } from "../../../../lib/horCopy.mjs";
 import { MAX_LETTER_RECIPIENTS, blanksOf, recipientFields } from "../../../../lib/letters.mjs";
 import { groupLetters, listLetters, savedAnswers, signatureCheck } from "../../../../lib/letterStore";
 import { STATUSES } from "../../../../lib/supporters.mjs";
@@ -119,6 +121,8 @@ export async function loadSendData(params, { admin, base }) {
     event: event ? { id: event.id, title: event.title } : null,
     listName,
     mismatched,
+    usage: await loadEmailUsage(),
+    copied: Boolean(horCopyAddress()),
     props: {
       frame: await loadEmailFrame(),
       letters: letters.map((l) => ({ key: l.key, name: l.name })),

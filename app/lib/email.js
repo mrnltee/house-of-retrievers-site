@@ -1,6 +1,7 @@
 import { applyEmailFrame } from "./emailTemplates.mjs";
 import { loadEmailFrame } from "./emailSettings";
 import { withHorCopy } from "./horCopy.mjs";
+import { recordUsage } from "./emailUsageStore";
 /**
  * Sends one email through Resend. Needs RESEND_API_KEY and EMAIL_FROM
  * (falls back to ADMIN_ALERT_FROM); EMAIL_REPLY_TO is where replies go.
@@ -48,6 +49,8 @@ export async function sendEmail({ to, cc = [], bcc = [], subject, html, text, id
       }),
       signal: AbortSignal.timeout(attachments?.length ? 20000 : 10000),
     });
+    // For the email limit counter: Resend counts every address, copies included.
+    await recordUsage(response, response.ok ? 1 + cc.length + bcc.length : 0);
     if (!response.ok) {
       const body = (await response.text()).slice(0, 200);
       console.warn("email not sent", response.status, body);

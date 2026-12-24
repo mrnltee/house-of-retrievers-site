@@ -6,6 +6,9 @@ import { listCustomTemplates, loadEmailFrame, loadTemplate } from "../../../../.
 import { MAX_REMINDERS_PER_SEND, REMINDER_TEST_TO, reminderEligibility } from "../../../../../lib/eventReminders.mjs";
 import { Flash, NotAllowed, PageHead } from "../../../ui";
 import ReminderComposer from "./ReminderComposer";
+import EmailLimit from "../../../EmailLimit";
+import { loadEmailUsage } from "../../../../../lib/emailUsageStore";
+import { horCopyAddress } from "../../../../../lib/horCopy.mjs";
 import Icon from "../../../../../components/Icon";
 
 // One email each, with a short pause between, so a big list needs room to finish.
@@ -49,6 +52,7 @@ export default async function EventReminderPage({ params, searchParams }) {
       <p className="small"><a href={`${base}/registrations/${event.id}`}><Icon name="arrowLeft" /> {event.title} registrations</a></p>
       <PageHead title="Email participants" lead={`A reminder or guidelines for ${event.title}. Each person gets their own copy with their pass. Test sends go to ${REMINDER_TEST_TO}.`} />
       <Flash params={query} />
+      <EmailLimit usage={await loadEmailUsage()} copied={Boolean(horCopyAddress())} />
       <ReminderComposer
         eventId={event.id}
         event={{ title: event.title, date: String(event.date).slice(0, 10), startTime: event.start_time || undefined, endTime: event.end_time || undefined, allDay: Boolean(event.all_day), venue: event.venue, city: event.city }}
