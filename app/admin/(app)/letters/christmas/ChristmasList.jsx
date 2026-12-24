@@ -273,7 +273,7 @@ function CardDialog({ card, person, together, ready, onSplit, onEdit, onClose })
               </div>
             )}
             <label className="field"><span>Greeting</span><input type="text" value={card.greeting} maxLength={CARD_LIMITS.greeting} required onChange={(e) => change("greeting", e.target.value)} /></label>
-            <label className="field"><span>Message <small>Leave an empty line to start a new paragraph.</small></span><textarea rows={9} value={card.message} maxLength={CARD_LIMITS.message} required onChange={(e) => change("message", e.target.value)} /></label>
+            <label className="field"><span>Message <small>Leave an empty line to start a new paragraph.</small></span><textarea rows={15} value={card.message} maxLength={CARD_LIMITS.message} required onChange={(e) => change("message", e.target.value)} /></label>
             {card.edited && <button type="button" className="linkish small" data-confirm="not-needed-read-only" onClick={() => onEdit(null)}>Go back to the standard wording</button>}
             <p className="small muted">Changes are kept on this page until the card is sent. Only {names.length > 1 ? "their" : `${names[0]}'s`} card changes.</p>
             <div className="xmas-dialog-actions">
