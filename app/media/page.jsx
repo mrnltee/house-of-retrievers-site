@@ -16,6 +16,7 @@ import { loadInstagramCounts } from "../lib/instagramCounts";
 import { safeRichHtml } from "../lib/safeRichHtml.mjs";
 import { DEFAULT_MEDIA_PROFILE, DEFAULT_MEDIA_TIMELINE, cleanMediaProfile, cleanMediaTimeline, cleanTimelineOrientation, thumbnailFit, thumbnailPosition } from "../lib/mediaHub.mjs";
 import Icon from "../components/Icon";
+import { HolidayPack } from "../components/Holiday";
 import { LEGAL } from "../lib/legal.mjs";
 import { HOME_URL, PRIVACY_URL } from "../lib/siteSeo.mjs";
 import { loadEvent } from "../lib/publicEvents";
@@ -304,6 +305,7 @@ export default async function MediaPage() {
 
       <PhotoLightbox />
       <MessageForm />
+      <HolidayPack />
       <footer className="media-footer">
         <div className="media-footer-brand"><LogoMoments tone="dark" /><p>Good dogs. Good people. Greater Good.</p></div>
         <nav className="media-footer-col" aria-label="Press kit">

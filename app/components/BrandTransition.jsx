@@ -2,8 +2,16 @@
 
 import { useEffect, useState } from "react";
 import { motionDurations, shouldShowIntro } from "../lib/brandMotion.mjs";
+import { LOGO_VIEWBOX } from "../lib/logoMomentsRig.mjs";
+import { LogoHat, useHoliday } from "./Holiday";
+
+// Each hat nods with its dog's head: same pivot and keyframes, without the head's clip.
+function Hat({ dog, className, look }) {
+  return <svg className={`brand-transition-hat ${className}`} viewBox={LOGO_VIEWBOX}><LogoHat dog={dog} look={look} /></svg>;
+}
 
 function AnimatedLogo() {
+  const look = useHoliday();
   return (
     <div className="brand-transition-mark">
       <img className="brand-transition-layer" src="/house-of-retrievers-logo-reverse.png" alt="" />
@@ -13,10 +21,13 @@ function AnimatedLogo() {
         <img className="brand-transition-layer" src="/house-of-retrievers-logo-reverse.png" alt="" />
       </span>
 
+      {look && <Hat dog="golden" className="brand-transition-hat-gold" look={look} />}
+
       <span className="brand-transition-cover brand-transition-cover-companion" />
       <span className="brand-transition-head brand-transition-head-companion">
         <img className="brand-transition-layer" src="/house-of-retrievers-logo-reverse.png" alt="" />
       </span>
+      {look && <Hat dog="lab" className="brand-transition-hat-companion" look={look} />}
     </div>
   );
 }

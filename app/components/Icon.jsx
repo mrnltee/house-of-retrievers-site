@@ -1,6 +1,6 @@
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Calendar, Check, ChevronDown, ChevronLeft, ChevronRight,
-  ChevronUp, Download, Heart, Hourglass, MapPin, Menu, Pause, PawPrint, PenLine, Play, RefreshCw, Share2, Sparkle, SquareParking, Star,
+  ChevronUp, Download, Heart, Hourglass, MapPin, Menu, Pause, PartyPopper, PawPrint, PenLine, Play, RefreshCw, Share2, Snowflake, Sparkle, SquareParking, Star,
   ThumbsDown, ThumbsUp, TriangleAlert, X,
 } from "lucide-react";
 
@@ -33,11 +33,13 @@ const ICONS = {
   hourglass: Hourglass,
   menu: Menu,
   parking: SquareParking,
+  party: PartyPopper,
   paw: PawPrint,
   pause: Pause,
   pin: MapPin,
   play: Play,
   share: Share2,
+  snowflake: Snowflake,
   sparkle: Sparkle,
   star: Star,
   thumbsUp: ThumbsUp,

@@ -1,9 +1,12 @@
 import LogoMoments from "./LogoMoments";
 import FooterLegal from "./FooterLegal";
 import Icon from "./Icon";
+import { HolidayPack } from "./Holiday";
 
 export default function Footer() {
   return (
+    <>
+    <HolidayPack />
     <footer>
       <div className="brand footer-brand">
         <span className="brand-logo-frame">
@@ -22,5 +25,6 @@ export default function Footer() {
         </a>
       </div>
     </footer>
+    </>
   );
 }

@@ -1,0 +1,44 @@
+/* The temporary holiday look (24 Dec 2026, owner), off by itself after 6 Jan 2027: app/lib/holiday.mjs.
+   Everything it needs is here, in app/components/Holiday.jsx and HolidaySnow.jsx, and in public/holiday/. */
+
+/* Falling snow and confetti: over the page, under the header (20) and dialogs (200), never in the way of a click. */
+.holiday-snow { position: fixed; z-index: 15; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: holiday-in 1.2s ease both; }
+@keyframes holiday-in { from { opacity: 0; } }
+/* The media hub's menu normally sits at 3, below the snow. */
+[data-holiday] .media-header { z-index: 20; }
+
+.holiday-toggle { position: fixed; z-index: 16; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid rgba(255,255,255,.55); border-radius: 50%; background: rgba(13,13,13,.62); color: white; }
+.holiday-toggle:hover { background: rgba(13,13,13,.86); }
+.holiday-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.holiday-toggle.is-off::after { content: ""; position: absolute; width: 26px; height: 2px; background: currentColor; transform: rotate(-45deg); box-shadow: 0 2px 0 rgba(13,13,13,.9); }
+
+/* The logo's hats on the opening splash. The heads there are clipped images, so the hats ride beside them. */
+.brand-transition-hat { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.brand-transition-hat-gold { transform-origin: 9.9% 34.3%; animation: brand-gold-nod 3s cubic-bezier(.45, 0, .2, 1) both; }
+.brand-transition-hat-companion { transform-origin: 31.7% 36.1%; animation: brand-companion-nod 3s cubic-bezier(.45, 0, .2, 1) both; }
+.brand-transition-interaction .brand-transition-hat-gold { animation: brand-gold-nod-short .56s ease-in-out both; }
+.brand-transition-interaction .brand-transition-hat-companion { animation: brand-companion-nod-short .56s ease-in-out both; }
+
+/* Snow settled on a few cards. */
+[data-holiday] .coming-up-card { position: relative; }
+[data-holiday] .hero-card::before,
+[data-holiday] .coming-up-card::before { content: ""; position: absolute; top: -9px; left: 12px; right: 12px; height: 24px; border-radius: 12px; background: url("/holiday/snow-cap.svg") 0 0 / 340px 24px repeat-x; pointer-events: none; }
+
+/* The snowman and the dogs, standing on the footer. Red and green are the Christmas 2026 card's own. */
+.holiday-pack { position: relative; overflow: hidden; display: grid; justify-items: center; padding: clamp(40px, 5vw, 64px) 20px 0; background: #a03521; color: #fbf0d8; }
+.holiday-pack[data-look="newyear"] { background: #1d4a35; }
+.holiday-greeting { margin: 0 0 clamp(16px, 2.4vw, 28px); font: 400 clamp(26px, 3.4vw, 44px)/1.12 "DM Serif Display", serif; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+.holiday-pack img { display: block; width: min(100%, 940px); height: auto; margin-bottom: clamp(8px, 1.5vw, 21px); }
+.holiday-ground { position: absolute; left: 0; bottom: 0; width: 100%; height: clamp(34px, 5vw, 70px); }
+
+@media (max-width: 680px) {
+  /* Looks 36px so it crowds the buttons less; still a 44px tap target. */
+  .holiday-toggle { left: 6px; bottom: calc(6px + env(safe-area-inset-bottom)); border: 4px solid transparent; background-clip: padding-box; }
+  /* Clear of the event page's price and RSVP bar. */
+  body:has(.event-rsvp-bar) .holiday-toggle { bottom: calc(96px + env(safe-area-inset-bottom)); }
+  .holiday-pack { padding-inline: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-transition-hat { animation: none !important; }
+}
