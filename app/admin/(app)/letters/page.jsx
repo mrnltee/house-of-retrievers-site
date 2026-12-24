@@ -1,6 +1,7 @@
 import { adminBase, pageAdmin } from "../../../lib/admin/guard";
 import { can } from "../../../lib/admin/roles.mjs";
 import { LETTER_GROUPS, letterFor } from "../../../lib/contacts.mjs";
+import { CHRISTMAS_RIGHTS } from "../../../lib/christmasCard.mjs";
 import { blanksOf } from "../../../lib/letters.mjs";
 import { groupLetters, listLetters, savedAnswers } from "../../../lib/letterStore";
 import { createLetter, deleteLetter, saveGroupLetters } from "../../letterActions";
@@ -39,6 +40,7 @@ export default async function LettersPage({ searchParams }) {
     <>
       <PageHead title="Letters" lead="Write a letter once, with blanks that fill in for each person. Letters are sent from the lists: an event's Guest tracker or Brand tracker, Beneficiaries, and People.">
         <HowTo guide="new-letter" guides={LETTER_GUIDES} className="btn ghost" />
+        {CHRISTMAS_RIGHTS.every((right) => can(admin, right)) && <a className="btn ghost" href={`${base}/letters/christmas`}>Christmas card</a>}
         {canEdit && <a className="btn ghost" href={`${base}/letters/details`}>Standard details ({answers.standard.size})</a>}
         {canEdit && (
           <EditDialog label="+ New letter" buttonClass="btn gold" title="New letter" lead="It starts with the usual address block, greeting and signature, or with the text of a Word file. To start from an existing letter, use its Duplicate button.">

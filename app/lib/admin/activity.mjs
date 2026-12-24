@@ -60,6 +60,7 @@ export const ACTION_LABELS = {
   "supporter.letter": "Sent a letter",
   "person.letter": "Sent a letter",
   "registration.letter": "Sent an invitation card to a participant",
+  "christmas.send": "Sent the Christmas card",
   "letter.save": "Saved a letter's wording",
   "letter.reset": "Put a letter back to its original wording",
   "journey.save": "Changed the journey timeline settings",

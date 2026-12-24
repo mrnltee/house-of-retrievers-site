@@ -17,14 +17,15 @@ export function emailReady() {
  * returns the first result for the same key within 24 hours. `attachments`:
  * [{ filename, content: Buffer, contentId? }] (a letter's PDF; contentId makes a picture inline, shown with src="cid:<id>"). `cc`: more addresses copied in (a guest's representative); `bcc`: blind copies; `replyTo`: where replies go instead of EMAIL_REPLY_TO.
  */
-export async function sendEmail({ to, cc = [], bcc = [], subject, html, text, idempotencyKey, attachments, replyTo }) {
+export async function sendEmail({ to, cc = [], bcc = [], subject, html, text, idempotencyKey, attachments, replyTo, horCopy = true }) {
   // HOR's saved sign-off and footer (Email templates), in place of the standard ones.
   ({ html, text } = applyEmailFrame({ html, text }, await loadEmailFrame()));
   const key = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM || process.env.ADMIN_ALERT_FROM;
   if (!key || !from || !to) return { skipped: true };
   // HoR's own inbox is copied in on everything the site sends (owner, 19 Nov 2026; app/lib/horCopy.mjs).
-  ({ cc, bcc } = withHorCopy({ to, cc, bcc }));
+  // `horCopy: false` only where the admin chose to leave it off (the Christmas card: a copy each would use up the day's emails).
+  if (horCopy) ({ cc, bcc } = withHorCopy({ to, cc, bcc }));
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",

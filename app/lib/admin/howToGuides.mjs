@@ -519,6 +519,16 @@ const JOURNEY = {
   toggles: [{ t: "show", label: "Show “Our journey” on the website", on: true }],
 };
 
+const XMAS = {
+  title: "Christmas card",
+  search: { t: "search", placeholder: "Search name, furbaby or email…" },
+  rows: [
+    { name: "Juan dela Cruz", sub: "Mochi · juan@example.com · Shared by 2", btns: [{ t: "split1", label: "Send one each" }, { t: "edit1", label: "Preview & edit" }] },
+    { name: "Maria dela Cruz", sub: "Mochi · juan@example.com · Shared by 2", btns: [{ t: "edit2", label: "Preview & edit" }] },
+  ],
+  foot: [{ t: "send", label: "Send 2 cards", tone: "gold" }],
+};
+
 const BREEDS = {
   title: "Breed icons",
   search: { t: "search", placeholder: "Find a breed…" },
@@ -665,6 +675,13 @@ Object.assign(GUIDES, {
     step(JOURNEY, "show", "On the home page: switch the whole section on or off…", { act: "tick" }),
     step(JOURNEY, "show", "…and pick its layout, vertical or sideways, then Save.", { zoom: 1.2 }),
   ] },
+  "christmas-send": { title: "Send the Christmas card", steps: [
+    step(XMAS, "search", "Everyone on People and everyone from past events is here. Find someone by name, furbaby or email.", { act: "type", text: "Mochi" }),
+    step(XMAS, "split1", "Two people on one email get one card together. Send one each gives each person their own.", { act: "click" }),
+    step(XMAS, "edit1", "Preview & edit shows the card as it will arrive. Change its greeting or message, or send yourself a test.", { act: "click" }),
+    step(XMAS, "send", "Untick anyone you'd rather leave out, then press Send.", { act: "click" }),
+    step(P(XMAS, { confirm: { title: "Send 2 Christmas cards?", note: "Emails can't be taken back once they're sent.", yes: "Yes, send them" } }), "confirm", "Confirm. Keep the page open until it says how many went out.", { act: "click" }),
+  ] },
   "breeds-change": { title: "Change a breed icon", steps: [
     step(BREEDS, "search", "Find the breed.", { act: "type", text: "Golden" }),
     step(BREEDS, "upload1", "Press Upload icon and pick the file. The page says the size and style that fit.", { act: "click" }),
@@ -703,6 +720,7 @@ export const PAGE_GUIDES = {
   ledger: ["ledger-expense", "ledger-fix", "ledger-report"],
   journey: ["journey-add", "journey-layout"],
   breeds: ["breeds-change"],
+  christmas: ["christmas-send"],
   admins: ["admins-invite", "admins-access"],
   profile: ["profile-edit"],
 };
