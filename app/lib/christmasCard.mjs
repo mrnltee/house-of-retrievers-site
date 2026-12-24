@@ -17,7 +17,7 @@ export const CARDS_PER_CALL = 10;
 export const CARD_LIMITS = { subject: 150, greeting: 240, message: 1200 };
 
 const ORG = "The House of Retrievers’ Society, Inc.";
-export const SUBJECT = "We saved you a spot";
+export const SUBJECT = "🐾 This one’s for you";
 const PREHEADER = "Merry Christmas from the whole pack.";
 const HEADLINE = "There’s always room for one more.";
 // Owner, 24 Dec 2026. Not everyone on the list has come to an event or has a dog with them, so it doesn't assume either.
