@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { holidayHere, holidayLook } from "../lib/holiday.mjs";
 
 const subscribe = () => () => {};
@@ -14,6 +14,18 @@ export const useHoliday = () => useSyncExternalStore(subscribe, read, () => null
 
 /** Someone is filling in a form, or the opening splash is up: the holiday pieces wait. */
 export const holidayWaits = () => Boolean(document.querySelector(".modal-backdrop, .brand-transition, dialog[open]"));
+
+/** On or off, as last left on this browser: `[off, toggle]`. */
+export function useSavedOff(key) {
+  const [off, setOff] = useState(() => {
+    try { return window.localStorage.getItem(key) === "off"; } catch { return false; }
+  });
+  const toggle = () => {
+    try { window.localStorage.setItem(key, off ? "on" : "off"); } catch { /* storage blocked: it holds until the next page */ }
+    setOff(!off);
+  };
+  return [off, toggle];
+}
 
 /**
  * A hat for one logo dog, on the logo's own 1396 x 564 canvas. It is laid over the supplied artwork, which

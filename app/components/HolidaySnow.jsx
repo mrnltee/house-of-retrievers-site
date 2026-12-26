@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import Icon from "./Icon";
-import { holidayWaits, useHoliday } from "./Holiday";
+import { holidayWaits, useHoliday, useSavedOff } from "./Holiday";
 import HolidaySanta from "./HolidaySanta";
 import { snowHere } from "../lib/holiday.mjs";
 
@@ -12,10 +12,6 @@ const watchCalm = (tell) => {
   const query = window.matchMedia(CALM);
   query.addEventListener("change", tell);
   return () => query.removeEventListener("change", tell);
-};
-const SAVED = "hor-holiday-snow";
-const savedOff = () => {
-  try { return window.localStorage.getItem(SAVED) === "off"; } catch { return false; }
 };
 
 const between = (min, max) => min + Math.random() * (max - min);
@@ -247,7 +243,7 @@ export default function HolidaySnow() {
   const look = useHoliday();
   const pathname = usePathname();
   const calm = useSyncExternalStore(watchCalm, () => window.matchMedia(CALM).matches, () => true);
-  const [off, setOff] = useState(() => typeof window !== "undefined" && savedOff());
+  const [off, toggle] = useSavedOff("hor-holiday-snow");
   const canvas = useRef(null);
   const falls = Boolean(look) && !calm && snowHere(pathname);
 
@@ -261,10 +257,6 @@ export default function HolidaySnow() {
   useEffect(() => (falls && !off ? startSnow(canvas.current, look) : undefined), [falls, off, look]);
 
   if (!falls) return null;
-  const toggle = () => {
-    try { window.localStorage.setItem(SAVED, off ? "on" : "off"); } catch { /* storage blocked: it holds until the next page */ }
-    setOff(!off);
-  };
   const label = `Turn ${off ? "on" : "off"} the ${look === "newyear" ? "confetti" : "snow and Santa"}`;
   return (
     <>

@@ -1,7 +1,6 @@
 /**
- * The Christmas look's sound, made with Web Audio so there is no recording to license or load: the first
- * line of "Jingle Bells" (James Pierpont, 1857, public domain) on small bells with sleigh bells shaking
- * under it, then Santa's "ho ho ho".
+ * The Christmas look's sound: the first line of "Jingle Bells" (James Pierpont, 1857, public domain) on
+ * small bells with sleigh bells shaking under it, made with Web Audio, then a recording of Santa's laugh.
  */
 const BEAT = 0.27;
 const [C, D, E, G] = [1046.5, 1174.66, 1318.51, 1567.98];
@@ -9,8 +8,8 @@ const [C, D, E, G] = [1046.5, 1174.66, 1318.51, 1567.98];
 const TUNE = [[E, 0], [E, 1], [E, 2], [E, 4], [E, 5], [E, 6], [E, 8], [G, 9], [C, 10], [D, 11.5], [E, 12]];
 const HO_FROM = 4.7;
 
-/** Plays it once on `ctx`, quietly. Returns a function that stops it at once. */
-export function playChristmas(ctx) {
+/** Plays it once on `ctx`, quietly, with `laugh` (an AudioBuffer) once that has loaded. Returns a function that stops it at once. */
+export function playChristmas(ctx, laugh) {
   const start = ctx.currentTime + 0.05;
   const out = ctx.createGain();
   out.gain.value = 0.5;
@@ -20,12 +19,11 @@ export function playChristmas(ctx) {
   const samples = noise.getChannelData(0);
   for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
 
-  /** A gain that rises to `level`, holds it (a voice, not a bell) and dies away, with its source started and stopped around it. */
-  const strike = (source, at, level, attack, length, to = out, hold = 0) => {
+  /** A gain that rises to `level` and dies away, with its source started and stopped around it. */
+  const strike = (source, at, level, attack, length, to = out) => {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, at);
     gain.gain.exponentialRampToValueAtTime(level, at + attack);
-    if (hold) gain.gain.setValueAtTime(level, at + attack + hold);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
     source.connect(gain).connect(to);
     source.start(at);
@@ -70,20 +68,12 @@ export function playChristmas(ctx) {
     strike(source, start + half * BEAT * 0.5, half % 2 ? 0.16 : 0.42, 0.006, 0.12, all);
   }
 
-  // A deep voice through the mouth shape of "oh": two strong resonances, one faint one.
-  const mouth = ctx.createGain();
-  mouth.connect(out);
-  const vowel = [[430, 4, 2.6], [800, 5, 1.9], [2350, 9, 0.3]].map(([frequency, q, level]) => filter("bandpass", frequency, q, level, mouth));
-  const throat = ctx.createGain();
-  vowel.forEach((node) => throat.connect(node));
-  [138, 126, 112].forEach((pitch, i) => {
-    const at = start + HO_FROM + i * 0.52;
-    strike(hiss(), at, 1.1, 0.03, 0.13, throat);
-    const voice = tone("sawtooth", pitch);
-    voice.frequency.setValueAtTime(pitch * 1.12, at + 0.07);
-    voice.frequency.exponentialRampToValueAtTime(pitch * 0.82, at + 0.45);
-    strike(voice, at + 0.07, 0.55, 0.05, i === 2 ? 0.7 : 0.42, throat, i === 2 ? 0.26 : 0.17);
-  });
+  if (laugh) {
+    const santa = ctx.createBufferSource();
+    santa.buffer = laugh;
+    santa.connect(out);
+    santa.start(start + HO_FROM);
+  }
 
   return () => out.disconnect();
 }
