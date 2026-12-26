@@ -58,4 +58,8 @@ body:has(dialog[open], .modal-backdrop) :is(.holiday-santa, .holiday-santa *) { 
 
 @media (prefers-reduced-motion: reduce) {
   .brand-transition-hat { animation: none !important; }
+  /* Here he is only on the page once asked for with the button, so he flies as usual (globals.css cuts every animation short). */
+  .holiday-santa { animation-duration: 10s !important; }
+  .holiday-santa img { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+  .holiday-santa span { animation-duration: 2.6s !important; }
 }

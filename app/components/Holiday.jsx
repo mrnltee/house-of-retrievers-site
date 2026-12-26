@@ -15,10 +15,10 @@ export const useHoliday = () => useSyncExternalStore(subscribe, read, () => null
 /** Someone is filling in a form, or the opening splash is up: the holiday pieces wait. */
 export const holidayWaits = () => Boolean(document.querySelector(".modal-backdrop, .brand-transition, dialog[open]"));
 
-/** On or off, as last left on this browser: `[off, toggle]`. */
-export function useSavedOff(key) {
+/** On or off, as last left on this browser: `[off, toggle]`. `offAtFirst` is for a browser that hasn't chosen yet. */
+export function useSavedOff(key, offAtFirst = false) {
   const [off, setOff] = useState(() => {
-    try { return window.localStorage.getItem(key) === "off"; } catch { return false; }
+    try { return (window.localStorage.getItem(key) ?? (offAtFirst ? "off" : "on")) === "off"; } catch { return offAtFirst; }
   });
   const toggle = () => {
     try { window.localStorage.setItem(key, off ? "on" : "off"); } catch { /* storage blocked: it holds until the next page */ }

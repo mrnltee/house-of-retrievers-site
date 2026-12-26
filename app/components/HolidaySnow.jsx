@@ -236,16 +236,19 @@ function startSnow(canvas, look) {
 
 /**
  * The falling part of the holiday look, on every public page. Decorative: it never takes a click, stays
- * under the header and dialogs, and is off under reduced motion. The round button switches it off for
- * good on this browser (WCAG 2.2.2: anything that keeps moving needs a way to stop it).
+ * under the header and dialogs, and starts off under reduced motion. The round button switches it off or
+ * on for good on this browser (WCAG 2.2.2: anything that keeps moving needs a way to stop it).
  */
 export default function HolidaySnow() {
   const look = useHoliday();
   const pathname = usePathname();
   const calm = useSyncExternalStore(watchCalm, () => window.matchMedia(CALM).matches, () => true);
-  const [off, toggle] = useSavedOff("hor-holiday-snow");
+  const usual = useSavedOff("hor-holiday-snow");
+  // Under reduced motion nothing falls until it is asked for there: an "on" saved without the setting doesn't count.
+  const asked = useSavedOff("hor-holiday-snow-calm", true);
+  const [off, toggle] = calm ? asked : usual;
   const canvas = useRef(null);
-  const falls = Boolean(look) && !calm && snowHere(pathname);
+  const falls = Boolean(look) && snowHere(pathname);
 
   // The snow caps in holiday.css hang off this.
   useEffect(() => {
