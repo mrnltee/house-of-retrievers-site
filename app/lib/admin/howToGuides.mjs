@@ -487,6 +487,13 @@ const PHOTOGS = {
   rows: [{ name: "Kat Lim Photography", sub: "@katlimphoto · 3 events", btns: [{ t: "edit1", label: "Edit" }] }],
 };
 
+const PROMISES = {
+  title: "Promises",
+  head: [{ t: "add", label: "+ Add a promise", tone: "gold" }],
+  tabs: [{ t: "tabCheck", label: "To check · 1", on: true }, { t: "tabApproved", label: "On the website · 8" }],
+  rows: [{ name: "We’ll join our first pack walk.", sub: "Mochi & Ana", btns: [{ t: "approve1", label: "Approve" }, { t: "hide1", label: "Hide" }] }],
+};
+
 const PAY = {
   title: "Payment settings",
   sub: "A change goes live only after a different Owner approves it.",
@@ -645,6 +652,12 @@ Object.assign(GUIDES, {
     step(P(EDITOR, { tabs: [{ t: "jPhotos", label: "Photos by", on: true }] }), "jPhotos", "Then on an event's page, tick them under Photos by.", { act: "click" }),
     step(PHOTOGS, "edit1", "Past events show them under “Photos by”, and the media hub credits their photos.", { zoom: 1.35 }),
   ] },
+  "promises-check": { title: "Check a promise", steps: [
+    step(PROMISES, "tabCheck", "Most promises show right away. Any that look rude, like spam or like code wait under To check.", { act: "click" }),
+    step(PROMISES, "approve1", "Read the names and the promise. If it’s fine, press Approve…", { act: "click", zoom: 1.35 }),
+    step(P(PROMISES, { confirm: { title: "Show this promise on the website?", note: "“We’ll join our first pack walk.”", yes: "Yes, approve" } }), "confirm", "…then confirm. It shows on the home page right away.", { act: "click" }),
+    step(PROMISES, "hide1", "Rude, private or not a promise? Press Hide. It works on ones already on the website too.", { act: "click", zoom: 1.35 }),
+  ] },
   "pay-change": { title: "Change a payment method", steps: [
     step(PAY, "editG", "Press Edit on a method (or Add details).", { act: "click", zoom: 1.35 }),
     step(P(PAY, { confirm: { title: "Request this GCash change?", note: "A different Owner approves it before it goes live.", yes: "Yes, request change" } }), "confirm", "Change the details and request the change.", { act: "click" }),
@@ -715,6 +728,7 @@ export const PAGE_GUIDES = {
   people: ["people-follow", "people-email"],
   beneficiaries: ["benef-add", "benef-website", "benef-letter"],
   media: ["media-edit"],
+  promises: ["promises-check"],
   photographers: ["photog-add"],
   payments: ["pay-change"],
   ledger: ["ledger-expense", "ledger-fix", "ledger-report"],

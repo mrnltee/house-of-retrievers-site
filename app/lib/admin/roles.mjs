@@ -50,6 +50,8 @@ const PERMISSIONS = {
   // View-only rights for pages whose only right used to be "edit".
   "checkin:view": ["owner", "events", "checkin"],
   "media:view": ["owner", "content"],
+  "promises:view": ["owner", "content"],
+  "promises:edit": ["owner", "content"],
   "photographers:view": ["owner", "events", "content"],
   "photographers:edit": ["owner", "events", "content"],
   "emails:view": ["owner", "events"],
@@ -77,6 +79,7 @@ export const PAGES = [
   // Opened from each event (its own guest list, owner 2026-11-01), not the sidebar; kept here for access settings.
   { key: "guests", label: "Guest list", group: "Run", path: "/guests", view: ["guests:view", "donors:view"], edit: ["guests:edit", "donors:edit"], fromEvents: true },
   { key: "media", label: "Media hub", group: "Publish", path: "/media", view: ["media:view"], edit: ["media:edit"] },
+  { key: "promises", label: "Promises", group: "Publish", path: "/promises", view: ["promises:view"], edit: ["promises:edit"] },
   { key: "photographers", label: "Photographers", group: "Publish", path: "/photographers", view: ["photographers:view"], edit: ["photographers:edit"] },
   { key: "payments", label: "Payment settings", group: "Money", path: "/payments", view: ["payments:view"], edit: ["payments:request"] },
   { key: "ledger", label: "Ledger", group: "Money", path: "/ledger", view: ["ledger:view", "donors:view"], edit: ["ledger:edit", "donors:edit"] },

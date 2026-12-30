@@ -3,7 +3,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { GOLDEN_PATH, LAB_PATH, LOGO_VIEWBOX, logoRig } from "../lib/logoMomentsRig.mjs";
 import { logoTiming, momentSetFor, nextGap, pickMoment } from "../lib/logoMoments.mjs";
-import { LogoHat, useHoliday } from "./Holiday";
 
 const ALT = "The House of Retrievers’ Society, Inc. — Paws for a Purpose";
 const WORDMARK = {
@@ -34,7 +33,7 @@ function Wordmark({ tone, priority }) {
 
 // One dog: the still body with every moving part cut out, then each part as
 // the same silhouette clipped to its piece and pivoting on its joint.
-function Dog({ name, path, uid, hat }) {
+function Dog({ name, path, uid }) {
   const rig = logoRig[name];
   const pathId = `${uid}-${name}`;
   const parts = Object.entries(rig.parts);
@@ -56,7 +55,6 @@ function Dog({ name, path, uid, hat }) {
       {parts.map(([part, { origin }]) => (
         <g key={part} className={`hor-part hor-${name}-${part}`} style={{ transformOrigin: origin }}>
           <use href={`#${pathId}`} clipPath={`url(#${pathId}-${part})`} />
-          {part === "head" && <LogoHat dog={name} look={hat} />}
         </g>
       ))}
     </g>
@@ -80,7 +78,6 @@ function prefersDark() {
  */
 export default function LogoMoments({ tone = "auto", scheme, priority = false, className = "" }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const hat = useHoliday();
   const rootRef = useRef(null);
   const [moment, setMoment] = useState(null);
   const schemeRef = useRef(scheme);
@@ -156,8 +153,8 @@ export default function LogoMoments({ tone = "auto", scheme, priority = false, c
         data-moment={moment?.id}
         style={moment ? { "--hor-moment-duration": `${moment.duration}ms` } : undefined}
       >
-        <Dog name="lab" path={LAB_PATH} uid={uid} hat={hat} />
-        <Dog name="golden" path={GOLDEN_PATH} uid={uid} hat={hat} />
+        <Dog name="lab" path={LAB_PATH} uid={uid} />
+        <Dog name="golden" path={GOLDEN_PATH} uid={uid} />
       </svg>
     </span>
   );

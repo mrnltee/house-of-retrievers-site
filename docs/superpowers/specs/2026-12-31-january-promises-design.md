@@ -1,6 +1,14 @@
 # A ball of promises: January 2027 campaign (design, 31 Dec 2026)
 
-Status: **waiting for the owner's approval.** Nothing here is built yet.
+Status: **built on 31 Dec 2026**, with these changes from the owner while it was being built. Where the text below
+differs, this list wins:
+
+- It starts as soon as it is released, not on 7 January, and the holiday look is removed for good.
+- The form is a **pop-up** that opens by itself on the first visit, not a section on the page.
+- **No approval step for clean promises.** They show at once. Only ones that look rude, like spam or like code wait for HoR.
+- So the gallery shows from the first promise; there is no minimum of 6.
+- The gallery shows 14 at a time on every screen size.
+
 Mockup (private to the owner): the "Look 3" artboards, desktop and phone, on the
 "HoR January 2027 campaign mockup" canvas. The canvas is the reference for look, copy and layout;
 this document is the reference for behaviour.

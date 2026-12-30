@@ -22,7 +22,7 @@ const page = (key) => {
 };
 const GROUPS = [
   ["Run", ["dashboard", "events", "registrations", "checkin", "people", "supporters", "beneficiaries"].map(page)],
-  ["Publish", [["Gallery", null, null, "gallery"], ["Forms", null, null, "forms"], page("media"), page("photographers"), ["Content", null, null, "content"]]],
+  ["Publish", [["Gallery", null, null, "gallery"], ["Forms", null, null, "forms"], page("media"), page("promises"), page("photographers"), ["Content", null, null, "content"]]],
   ["Money", [page("payments"), page("ledger")]],
   ["Settings", [page("emails"), page("letters"), page("journey"), page("breeds"), ["Privacy requests", null, null, "privacy"], ["Admins & activity log", "/admins", "log:view", "admins"]]],
   ["Team", [["Team chat", "/chat", "*", "chat"]]],
