@@ -35,7 +35,7 @@ export default function PromiseGallery({ first, more: moreAtFirst, mine }) {
       <div className="promise-lawn-head">
         <div><h2 id="promises-title" tabIndex={-1}>What the pack has promised</h2><p>Tap a ball to read its promise.</p></div>
         <div className="promise-note" aria-live="polite">
-          <p>{open.promise}</p>
+          <p className={open.promise.length > 80 ? "is-long" : undefined}>{open.promise}</p>
           <strong>{promiseNames(open)}</strong>
           {waiting && open === mine && !mine.live ? <small>Only you can see this one until House of Retrievers has taken a look.</small> : null}
         </div>

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROMISE_IDEAS, cleanPromise, promiseNames, publicPromise } from "./promises.mjs";
+import { PROMISE_IDEAS, ballLines, cleanPromise, promiseNames, publicPromise } from "./promises.mjs";
 
 const ok = { furbaby: "Mochi", person: "Ana", promise: "We’ll join our first pack walk." };
 
@@ -14,8 +14,8 @@ test("a good promise is tidied and kept", () => {
 test("a name and a promise are required, and must fit", () => {
   assert.match(cleanPromise({ ...ok, person: " " }).error, /first name/);
   assert.match(cleanPromise({ ...ok, promise: "" }).error, /promise/);
-  assert.match(cleanPromise({ ...ok, furbaby: "Bartholomew" }).error, /10 characters/);
-  assert.match(cleanPromise({ ...ok, promise: "a".repeat(91) }).error, /90/);
+  assert.match(cleanPromise({ ...ok, furbaby: "Bartholomew Jones" }).error, /16 characters/);
+  assert.match(cleanPromise({ ...ok, promise: "a".repeat(141) }).error, /140/);
   assert.match(cleanPromise({ ...ok, person: "<b>Ana" }).error, /letters/);
   assert.ok(cleanPromise(null).error);
 });
@@ -32,4 +32,12 @@ test("the website never gets the status or the reviewer", () => {
   assert.deepEqual(shown, { id: 7, furbaby: "", person: "Ana", promise: "Hi", ball: "gold" });
   assert.equal(promiseNames(shown), "Ana");
   assert.equal(promiseNames({ furbaby: "Mochi", person: "Ana" }), "Mochi & Ana");
+});
+
+test("long names with a space take two even lines on the ball", () => {
+  assert.deepEqual(ballLines("Mochi"), ["Mochi"]);
+  assert.deepEqual(ballLines("Ana Marie"), ["Ana Marie"]);
+  assert.deepEqual(ballLines("Bartholomew"), ["Bartholomew"]);
+  assert.deepEqual(ballLines("Princess Luna"), ["Princess", "Luna"]);
+  assert.deepEqual(ballLines("Sir Max A Lot"), ["Sir Max", "A Lot"]);
 });
