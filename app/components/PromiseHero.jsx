@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trackCta } from "../lib/analytics.mjs";
 import { packLineup } from "../lib/packLineup.mjs";
+import usePackGaze from "./usePackGaze";
 
 const pc = (n) => `${n.toFixed(3)}%`;
 
@@ -12,7 +13,10 @@ function Park({ size, dogs, onThrow }) {
       <div className="promise-grass is-back" style={{ backgroundImage: `url(/promises/grass-back${end}.webp)` }} />
       <div className="promise-pack">
         {dogs?.map((d) => (
-          <img key={d.dog} src={`/promises/dog-${d.dog}.webp`} alt="" loading="lazy" style={{ left: pc(d.left), bottom: pc(d.bottom), width: pc(d.width), zIndex: d.z, transform: d.flip ? "scaleX(-1)" : undefined }} />
+          <span key={d.dog} className="promise-dog" data-dog={d.dog} data-flip={d.flip} style={{ left: pc(d.left), bottom: pc(d.bottom), width: pc(d.width), zIndex: d.z, transform: d.flip ? "scaleX(-1)" : undefined }}>
+            <img src={`/promises/dog-${d.dog}.webp`} alt="" loading="lazy" />
+            <canvas aria-hidden="true" />
+          </span>
         ))}
         <button type="button" className="promise-toss" onClick={onThrow} aria-label="Throw the ball so the dogs swap places" title="Throw the ball">
           <img src="/promises/toss.webp" alt="" width="500" height="360" loading="lazy" />
@@ -29,8 +33,10 @@ export default function PromiseHero({ canPromise, hasPromises, onPromise }) {
   const shuffle = () => setDogs({ wide: packLineup(), phone: packLineup({ phone: true }) });
   // Picked in the browser, behind the opening splash: the page itself is cached and the same for everyone.
   useEffect(shuffle, []);
+  const hero = useRef(null);
+  usePackGaze(hero);
   return (
-    <section className="promise-hero" id="top">
+    <section className="promise-hero" id="top" ref={hero}>
       <div className="promise-scene">
         <picture>
           <source media="(max-width: 640px)" srcSet="/promises/park-phone.webp" />
