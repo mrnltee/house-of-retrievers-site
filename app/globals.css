@@ -2530,7 +2530,17 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .button.promise-dark { background: var(--ink); color: white; }
 .promise-hero :focus-visible, .promise-dialog :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .promise-park.is-phone { display: none; }
-.promise-pack > img { position: absolute; height: auto; transition: left .6s ease; animation: promise-in .4s ease both; }
+.promise-dog { position: absolute; transition: left .6s ease; animation: promise-in .4s ease both; }
+.promise-dog img { display: block; width: 100%; height: auto; }
+/* The same dog with its head turned to the cursor (usePackGaze). 12% of the width around it leaves room to lean. */
+.promise-dog canvas { display: none; position: absolute; left: -12%; bottom: 0; width: 124%; margin-bottom: -12%; }
+.promise-dog.is-watching img { visibility: hidden; }
+.promise-dog.is-watching canvas { display: block; }
+/* The cursor is a tennis ball over the hero; buttons and links keep the hand. */
+@media (hover: hover) and (pointer: fine) {
+  .promise-hero { cursor: url(/promises/cursor.png) 20 20, auto; cursor: image-set(url(/promises/cursor.png) 1x, url(/promises/cursor-2x.png) 2x) 20 20, auto; }
+  .promise-hero :is(a, button) { cursor: pointer; }
+}
 @keyframes promise-in { from { opacity: 0; } }
 /* As wide as the page; the blades repeat past the artwork's own width. */
 .promise-grass { position: absolute; inset: 0; background-repeat: repeat-x; background-position: center bottom; background-size: var(--scene) auto; pointer-events: none; }
@@ -2579,7 +2589,10 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-form .promise-error { font-weight: 600; color: #a03521; }
 .promise-form .promise-actions { justify-content: flex-start; margin-top: 22px; }
 
-.promise-lawn { padding: clamp(48px, 5.4vw, 80px) clamp(20px, 5vw, 76px); background: #34401c url(/promises/lawn.webp) center top / max(1440px, 100%) auto; color: #fff6df; }
+.promise-lawn { position: relative; padding: clamp(84px, 8vw, 124px) clamp(20px, 5vw, 76px) clamp(48px, 5.4vw, 80px); background: #34401c url(/promises/lawn.webp) center top / max(1440px, 100%) auto; color: #fff6df; }
+/* The hero's grass growing on into the lawn: the join between them runs through this strip, 74px down its 1728px art. */
+.promise-lawn::before { content: ""; position: absolute; z-index: 0; inset: calc(var(--strip) * -.042824) 0 auto; height: calc(var(--strip) * .233796); background: url(/promises/grass-edge.webp) center top / var(--strip) auto repeat-x; pointer-events: none; --strip: clamp(1080px, 100vw, 1680px); }
+.promise-lawn > * { position: relative; z-index: 1; }
 .promise-lawn-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px 64px; max-width: 1328px; margin: 0 auto; }
 .promise-lawn-head > :first-child { flex: 1 1 280px; }
 .promise-lawn h2 { margin: 0; font-size: clamp(42px, 4.6vw, 64px); line-height: 1; letter-spacing: -.03em; outline: none; }
@@ -2613,6 +2626,7 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 }
 @media (max-width: 640px) {
   .promise-hero { --scene: 100vw; }
+  .promise-lawn::before { --strip: 100vw; top: -10.897vw; height: 59.487vw; background-image: url(/promises/grass-edge-phone.webp); }
   .promise-scene { height: auto; padding-bottom: calc(100vw * 560 / 390 - 40px); }
   .promise-sky { top: auto; height: calc(100vw * 560 / 390); -webkit-mask-image: linear-gradient(transparent, #000 80px); mask-image: linear-gradient(transparent, #000 80px); }
   .promise-park { top: auto; height: calc(100vw * 560 / 390); }
@@ -2624,4 +2638,4 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
   .promise-actions { justify-content: flex-start; }
   .promise-toss { left: 52.8%; top: 11.4%; width: 35.9%; }
 }
-@media (prefers-reduced-motion: reduce) { .promise-pack > img, .promise-toss img { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .promise-dog, .promise-toss img { transition: none !important; } }
