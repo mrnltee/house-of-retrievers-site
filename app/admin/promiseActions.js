@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sql } from "../lib/db";
 import { actionAdmin, backWith, Forbidden } from "../lib/admin/guard";
 import { logActivity } from "../lib/admin/log";
-import { BALLS, PROMISE_STATUSES, cleanPromise, promiseNames } from "../lib/promises.mjs";
+import { PROMISE_STATUSES, cleanPromise, pickBall, promiseNames } from "../lib/promises.mjs";
 
 /* Promises for 2027 (admin → Promises, promises:edit). Every change refreshes the home page. */
 
@@ -60,7 +60,7 @@ export async function addPromise(data) {
     if (!data.get("allowed")) await backWith(path, "error", "Tick that they said yes to showing it.");
     await sql(
       "INSERT INTO promises (furbaby_name, person_name, promise, ball, status, added_by, reviewed_at, reviewed_by) VALUES ($1, $2, $3, $4, 'approved', $5, now(), $5)",
-      [value.furbaby, value.person, value.promise, BALLS[Math.floor(Math.random() * BALLS.length)], admin.email],
+      [value.furbaby, value.person, value.promise, pickBall(), admin.email],
     );
     await logActivity(admin.email, "promise.add", promiseNames({ furbaby: value.furbaby, person: value.person }), {});
     revalidatePath("/");

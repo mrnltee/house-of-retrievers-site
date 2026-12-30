@@ -3,7 +3,7 @@ import Icon from "./Icon";
 import PromiseBall from "./PromiseBall";
 import { trackCta } from "../lib/analytics.mjs";
 import { PRIVACY_URL } from "../lib/siteSeo.mjs";
-import { PROMISE_IDEAS, PROMISE_LIMITS } from "../lib/promises.mjs";
+import { BALLS, PROMISE_IDEAS, PROMISE_LIMITS, pickBall } from "../lib/promises.mjs";
 import { HONEYPOT_FIELD } from "../lib/spamGuard.mjs";
 
 /** A field's label with how much of its limit is used. Screen readers get the limit once, through `id`, not every key press. */
@@ -27,6 +27,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
   const [furbaby, setFurbaby] = useState("");
   const [person, setPerson] = useState("");
   const [promise, setPromise] = useState("");
+  const [ball, setBall] = useState("gold");
   const [ok, setOk] = useState(false);
   const [sent, setSent] = useState(null);
   const [error, setError] = useState("");
@@ -39,6 +40,8 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
     dialog.current?.showModal();
     dialog.current?.querySelector("h2")?.focus();
   }, [open]);
+  // Starts on any of the four, so the gallery stays mixed. Picked in the browser: the page is cached for everyone.
+  useEffect(() => setBall(pickBall()), []);
   // The button they pressed is gone once it's sent: take them to the good news.
   useEffect(() => { if (sent) dialog.current?.querySelector("h2")?.focus(); }, [sent]);
 
@@ -52,7 +55,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
       const response = await fetch("/api/promises", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ furbaby, person, promise, ok, [HONEYPOT_FIELD]: new FormData(event.target).get(HONEYPOT_FIELD) || "", elapsedMs: Date.now() - openedAt.current }),
+        body: JSON.stringify({ furbaby, person, promise, ball, ok, [HONEYPOT_FIELD]: new FormData(event.target).get(HONEYPOT_FIELD) || "", elapsedMs: Date.now() - openedAt.current }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.promise) { setError(result?.error || "That didn’t go through. Mind trying again?"); return; }
@@ -71,7 +74,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
     <dialog ref={dialog} className="promise-dialog" aria-labelledby="promise-title" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }} onClick={(e) => { if (e.target === dialog.current) onClose(); }} data-lenis-prevent>
       <div className="promise-box">
         <button type="button" className="promise-close" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button>
-        <div className="promise-preview" aria-hidden="true"><PromiseBall furbaby={sent ? sent.furbaby : furbaby.trim()} person={sent ? sent.person : person.trim()} ball={sent?.ball || "gold"} /></div>
+        <div className="promise-preview" aria-hidden="true"><PromiseBall furbaby={sent ? sent.furbaby : furbaby.trim()} person={sent ? sent.person : person.trim()} ball={sent?.ball || ball} /></div>
         {sent ? (
           <div className="promise-form">
             <h2 id="promise-title" tabIndex={-1}>Your ball is on the grass</h2>
@@ -91,6 +94,15 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
               <label><LimitLabel id="promise-person-max" value={person} max={PROMISE_LIMITS.person}>You, first name only</LimitLabel><input type="text" aria-describedby="promise-person-max" required maxLength={PROMISE_LIMITS.person} autoComplete="given-name" placeholder="Ana" value={person} onChange={(e) => setPerson(e.target.value)} /></label>
             </div>
             <small>No dog yet? Leave the first one blank.</small>
+            <fieldset className="promise-colours">
+              <legend>Ball color</legend>
+              {BALLS.map((colour) => (
+                <label key={colour} title={colour[0].toUpperCase() + colour.slice(1)}>
+                  <input type="radio" name="ball" value={colour} checked={ball === colour} onChange={() => setBall(colour)} />
+                  <img src={`/promises/ball-${colour}.webp`} alt={colour[0].toUpperCase() + colour.slice(1)} width="38" height="38" />
+                </label>
+              ))}
+            </fieldset>
             <label className="promise-text"><LimitLabel id="promise-text-max" value={promise} max={PROMISE_LIMITS.promise}>Our promise for 2027</LimitLabel><textarea aria-describedby="promise-text-max" rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
             <div className="promise-ideas"><span>Need an idea?</span>
               {PROMISE_IDEAS.map((idea) => <button type="button" className="promise-link" key={idea.label} onClick={() => setPromise(idea.text)}>{idea.label}</button>)}
