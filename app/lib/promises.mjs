@@ -2,6 +2,8 @@
 
 export const PROMISE_LIMITS = { furbaby: 16, person: 16, promise: 140 };
 export const BALLS = ["gold", "green", "cream", "red"];
+/** The colour someone picked, or any of them when there is none (an older open tab, or a ball HoR adds by hand). */
+export const pickBall = (picked) => (BALLS.includes(picked) ? picked : BALLS[Math.floor(Math.random() * BALLS.length)]);
 export const PROMISE_STATUSES = ["pending", "approved", "hidden"];
 export const PER_PAGE = 14;
 

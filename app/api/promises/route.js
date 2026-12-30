@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { hasDatabase, sql } from "../../lib/db";
 import { promisesOn } from "../../lib/campaign.mjs";
-import { BALLS, cleanPromise, publicPromise } from "../../lib/promises.mjs";
+import { cleanPromise, pickBall, publicPromise } from "../../lib/promises.mjs";
 import { flagPromise } from "../../lib/promiseFilter.mjs";
 import { loadPromises } from "../../lib/promisesStore";
 import { HONEYPOT_FIELD, RATE_LIMIT, checkFillTime, clientIp, createRateLimiter, isHoneypotTripped } from "../../lib/spamGuard.mjs";
@@ -27,7 +27,7 @@ export async function POST(request) {
   if (error) return fail(error, 400);
   if (body?.ok !== true) return fail("Tick the box so we can show your ball here.", 400);
 
-  const ball = BALLS[Math.floor(Math.random() * BALLS.length)];
+  const ball = pickBall(body?.ball);
   // Bots: answer as if it worked, save nothing.
   if (isHoneypotTripped(body?.[HONEYPOT_FIELD]) || checkFillTime(body?.elapsedMs) !== "ok") {
     return NextResponse.json({ promise: { id: 0, furbaby: value.furbaby || "", person: value.person, promise: value.promise, ball }, live: false }, { headers: noStore });

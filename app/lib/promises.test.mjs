@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROMISE_IDEAS, ballLines, cleanPromise, promiseNames, publicPromise } from "./promises.mjs";
+import { BALLS, PROMISE_IDEAS, ballLines, cleanPromise, pickBall, promiseNames, publicPromise } from "./promises.mjs";
 
 const ok = { furbaby: "Mochi", person: "Ana", promise: "We’ll join our first pack walk." };
 
@@ -40,4 +40,9 @@ test("long names with a space take two even lines on the ball", () => {
   assert.deepEqual(ballLines("Bartholomew"), ["Bartholomew"]);
   assert.deepEqual(ballLines("Princess Luna"), ["Princess", "Luna"]);
   assert.deepEqual(ballLines("Sir Max A Lot"), ["Sir Max", "A Lot"]);
+});
+
+test("a picked ball colour is kept; anything else becomes one of the four", () => {
+  for (const ball of BALLS) assert.equal(pickBall(ball), ball);
+  for (const odd of [undefined, "", "blue", ["red"], {}]) assert.ok(BALLS.includes(pickBall(odd)));
 });
