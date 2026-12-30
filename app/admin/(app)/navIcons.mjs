@@ -1,6 +1,6 @@
 import {
   BookOpenText, Camera, CalendarDays, ClipboardList, Dog, FileText, Handshake, HeartHandshake, Images, LayoutDashboard,
-  LifeBuoy, Mail, MessagesSquare, Milestone, Newspaper, ScanLine, ScrollText, ShieldCheck, SquarePen, UserCog, Users, Wallet,
+  LifeBuoy, Mail, MessagesSquare, Milestone, Newspaper, PawPrint, ScanLine, ScrollText, ShieldCheck, SquarePen, UserCog, Users, Wallet,
 } from "lucide-react";
 
 /**
@@ -19,6 +19,7 @@ export const NAV_ICONS = {
   gallery: Images,
   forms: FileText,
   media: Newspaper,
+  promises: PawPrint,
   photographers: Camera,
   content: SquarePen,
   payments: Wallet,

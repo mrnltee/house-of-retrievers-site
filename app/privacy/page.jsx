@@ -53,6 +53,11 @@ export default function PrivacyPage() {
             <p>If you allow event photos, they may appear on House of Retrievers&apos; website or social pages. If you choose “No photos of me,” we will respect that choice.</p>
           </section>
 
+          <section aria-labelledby="privacy-promises">
+            <h2 id="privacy-promises">Your 2027 promise</h2>
+            <p>If you add a promise on our home page, we keep your first name, your furbaby&apos;s name, and what you wrote. With your permission, we show them on our website. You can ask us to take your promise down at any time.</p>
+          </section>
+
           <section aria-labelledby="privacy-ask">
             <h2 id="privacy-ask">Ask us about your information</h2>
             <p>You can ask us to review, correct, or remove information you shared with us by messaging House of Retrievers through our official <a href="https://www.instagram.com/houseofretrieversph/" target="_blank" rel="noreferrer">Instagram</a> or <a href="https://www.facebook.com/houseofretrieversph" target="_blank" rel="noreferrer">Facebook</a> account.</p>

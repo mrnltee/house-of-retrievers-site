@@ -29,6 +29,8 @@ export default async function Dashboard({ searchParams }) {
     ? await Promise.all([sql("SELECT content FROM media_hub_documents WHERE id=true").catch(() => []), loadInstagramCounts()])
       .then(([[doc], instagram]) => staleCounts(doc?.content || {}, { instagram }))
     : [];
+  // Promises from the home page waiting for a yes.
+  const [{ n: promisesWaiting = 0 } = {}] = can(admin, "promises:view") ? await sql("SELECT count(*)::int AS n FROM promises WHERE status = 'pending'").catch(() => []) : [];
   const [pending, newPeople, upcoming, waitlists, log] = await Promise.all([
     can(admin, "payments:view")
       ? sql("SELECT id, method_key, requested_by, requested_at FROM payment_change_requests WHERE status='pending' ORDER BY requested_at")
@@ -106,12 +108,19 @@ export default async function Dashboard({ searchParams }) {
       <div className="cols dash-cols">
         <section className="card" aria-labelledby="needs-you">
           <div><h2 id="needs-you">Needs you</h2><p className="small muted">Each item opens the record it is about.</p></div>
-          {newPeople.length === 0 && waitlists.length === 0 && pending.length === 0 && staleReach.length === 0 && <p className="muted">Nothing waiting. Nice.</p>}
+          {newPeople.length === 0 && waitlists.length === 0 && pending.length === 0 && staleReach.length === 0 && promisesWaiting === 0 && <p className="muted">Nothing waiting. Nice.</p>}
           {staleReach.length > 0 && (
             <div className="task">
               <div><strong>Update follower counts on the media hub</strong><span className="small muted">Over a month old: {staleReach.map((row) => row.what).join(", ")}. Check their Instagram profiles, then update the numbers and dates.</span></div>
               <span className="task-actions"><span className="chip warn">Monthly</span>
               <a className="btn ghost small" href={`${base}/media`}>Open Media hub</a></span>
+            </div>
+          )}
+          {promisesWaiting > 0 && (
+            <div className="task">
+              <div><strong>{promisesWaiting} promise{promisesWaiting === 1 ? "" : "s"} to check</strong><span className="small muted">Held back for a rude word, spam or code. Approve or hide each one.</span></div>
+              <span className="task-actions"><span className="chip warn">New</span>
+              <a className="btn ghost small" href={`${base}/promises`}>Open Promises</a></span>
             </div>
           )}
           {newPeople.map((row) => (

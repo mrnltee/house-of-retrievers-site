@@ -1,0 +1,95 @@
+import { useEffect, useRef, useState } from "react";
+import Icon from "./Icon";
+import PromiseBall from "./PromiseBall";
+import { trackCta } from "../lib/analytics.mjs";
+import { PRIVACY_URL } from "../lib/siteSeo.mjs";
+import { PROMISE_IDEAS, PROMISE_LIMITS } from "../lib/promises.mjs";
+import { HONEYPOT_FIELD } from "../lib/spamGuard.mjs";
+
+/**
+ * The pop-up where a visitor puts their names and promise on a ball. It opens by itself on the first visit
+ * (HomePage) and from "Make our promise". Closing it keeps what was typed until the page is left.
+ */
+export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall }) {
+  const dialog = useRef(null);
+  const openedAt = useRef(0);
+  const [furbaby, setFurbaby] = useState("");
+  const [person, setPerson] = useState("");
+  const [promise, setPromise] = useState("");
+  const [ok, setOk] = useState(false);
+  const [sent, setSent] = useState(null);
+  const [error, setError] = useState("");
+  const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    if (!open) { dialog.current?.close(); return; }
+    if (dialog.current?.open) return;
+    openedAt.current = Date.now();
+    dialog.current?.showModal();
+    dialog.current?.querySelector("h2")?.focus();
+  }, [open]);
+  // The button they pressed is gone once it's sent: take them to the good news.
+  useEffect(() => { if (sent) dialog.current?.querySelector("h2")?.focus(); }, [sent]);
+
+  const submit = async (event) => {
+    event.preventDefault();
+    if (sending) return;
+    if (!ok) { setError("Tick the box so we can show your ball here."); return; }
+    setSending(true);
+    setError("");
+    try {
+      const response = await fetch("/api/promises", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ furbaby, person, promise, ok, [HONEYPOT_FIELD]: new FormData(event.target).get(HONEYPOT_FIELD) || "", elapsedMs: Date.now() - openedAt.current }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || !result?.promise) { setError(result?.error || "That didn’t go through. Mind trying again?"); return; }
+      trackCta("promise_sent", "promise_dialog");
+      const mine = { ...result.promise, live: Boolean(result.live) };
+      setSent(mine);
+      onSent(mine);
+    } catch {
+      setError("We couldn’t reach the server. Check your connection and give it another go?");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <dialog ref={dialog} className="promise-dialog" aria-labelledby="promise-title" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }} onClick={(e) => { if (e.target === dialog.current) onClose(); }} data-lenis-prevent>
+      <div className="promise-box">
+        <button type="button" className="promise-close" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button>
+        <div className="promise-preview" aria-hidden="true"><PromiseBall furbaby={sent ? sent.furbaby : furbaby.trim()} person={sent ? sent.person : person.trim()} ball={sent?.ball || "gold"} /></div>
+        {sent ? (
+          <div className="promise-form">
+            <h2 id="promise-title" tabIndex={-1}>Your ball is on the grass</h2>
+            <p>{sent.live ? "Everyone can read it now." : "We’ll take a quick look before everyone else can see it."} Come and keep that promise with us?</p>
+            <div className="promise-actions">
+              <button type="button" className="button primary" onClick={() => { trackCta("join_from_promise", "promise_dialog"); onJoin(sent); }}>Join the pack <Icon name="arrow" size={20} /></button>
+              <button type="button" className="promise-link" onClick={onSeeBall}>See our ball</button>
+            </div>
+          </div>
+        ) : (
+          <form className="promise-form" onSubmit={submit}>
+            <h2 id="promise-title" tabIndex={-1}>What will you promise in 2027?</h2>
+            <p>Put your names on the ball and add it to the pack’s.</p>
+            <div className="join-trap" aria-hidden="true"><label>Website<input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
+            <div className="promise-names">
+              <label>Your furbaby<input type="text" maxLength={PROMISE_LIMITS.furbaby} autoComplete="off" placeholder="Mochi" value={furbaby} onChange={(e) => setFurbaby(e.target.value)} /></label>
+              <label>You, first name only<input type="text" required maxLength={PROMISE_LIMITS.person} autoComplete="given-name" placeholder="Ana" value={person} onChange={(e) => setPerson(e.target.value)} /></label>
+            </div>
+            <small>No dog yet? Leave the first one blank.</small>
+            <label className="promise-text">Our promise for 2027<textarea rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
+            <div className="promise-ideas"><span>Need an idea?</span>
+              {PROMISE_IDEAS.map((idea) => <button type="button" className="promise-link" key={idea.label} onClick={() => setPromise(idea.text)}>{idea.label}</button>)}
+            </div>
+            <label className="promise-ok"><input type="checkbox" checked={ok} onChange={(e) => { setOk(e.target.checked); setError(""); }} /><span>House of Retrievers can show our names and promise on this website. <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy notice</a></span></label>
+            <button type="submit" className="button promise-dark" disabled={sending}>{sending ? "Adding…" : "Add our promise"}</button>
+            {error ? <p className="promise-error" role="alert">{error}</p> : null}
+          </form>
+        )}
+      </div>
+    </dialog>
+  );
+}

@@ -12,7 +12,8 @@ import FurbabyAgeInput from "./FurbabyAgeInput";
 import Stepper from "./Stepper";
 import { joinFurbabyNames, sheetFurbabyNames } from "../lib/attendeeNames.mjs";
 
-export default function JoinModal({ interest, setInterest, onClose }) {
+/** `start` fills in what a visitor already told us with their 2027 promise: `{ furbaby, message }`. */
+export default function JoinModal({ interest, setInterest, onClose, start = null }) {
   const dialog = useRef(null);
   // When the form opened, so the server can tell a person from a script.
   const openedAt = useRef(Date.now());
@@ -21,10 +22,10 @@ export default function JoinModal({ interest, setInterest, onClose }) {
   const [socialPlatform, setSocialPlatform] = useState("");
   const [profileHelpOpen, setProfileHelpOpen] = useState(false);
   const [photo, setPhoto] = useState(null);
-  const [hasFurbaby, setHasFurbaby] = useState(interest === "Member" ? "yes" : "");
+  const [hasFurbaby, setHasFurbaby] = useState(start ? (start.furbaby ? "yes" : "no") : interest === "Member" ? "yes" : "");
   // One row per furbaby: a name and a breed each (the count goes up to 10).
   const [furbabyCount, setFurbabyCount] = useState("1");
-  const [furbabyNames, setFurbabyNames] = useState([]);
+  const [furbabyNames, setFurbabyNames] = useState(start?.furbaby ? [start.furbaby] : []);
   const [breeds, setBreeds] = useState([]);
   const [sexes, setSexes] = useState([]);
   const [ages, setAges] = useState([]);
@@ -232,7 +233,7 @@ export default function JoinModal({ interest, setInterest, onClose }) {
                 {photoBusy ? <small className="photo-hint">Getting that ready&hellip;</small> : null}
                 {photoError ? <small className="photo-hint error">{photoError}</small> : null}
               </div> : null}
-              <label>{interest === "Sponsor" ? "Sponsorship details" : "Message"}<textarea name="message" placeholder={interest === "Sponsor" ? "Tell us about your sponsorship goals or activity interest" : "A short hello is perfect"} rows="3" /></label>
+              <label>{interest === "Sponsor" ? "Sponsorship details" : "Message"}<textarea name="message" defaultValue={start?.message} placeholder={interest === "Sponsor" ? "Tell us about your sponsorship goals or activity interest" : "A short hello is perfect"} rows="3" /></label>
               <button className="button dark" type="submit" disabled={submitting}>
                 {submitting ? "Sending…" : <>Continue as {interest} <Icon name="arrow" size={20} /></>}
               </button>
