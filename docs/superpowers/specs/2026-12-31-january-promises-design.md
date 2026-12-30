@@ -8,6 +8,8 @@ differs, this list wins:
 - **No approval step for clean promises.** They show at once. Only ones that look rude, like spam or like code wait for HoR.
 - So the gallery shows from the first promise; there is no minimum of 6.
 - The gallery shows 14 at a time on every screen size.
+- Names can have 16 characters and promises 140, each with a live count. Lettering on the ball shrinks to fit, and long
+  names take two lines.
 
 Mockup (private to the owner): the "Look 3" artboards, desktop and phone, on the
 "HoR January 2027 campaign mockup" canvas. The canvas is the reference for look, copy and layout;

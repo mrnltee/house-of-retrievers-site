@@ -6,6 +6,17 @@ import { PRIVACY_URL } from "../lib/siteSeo.mjs";
 import { PROMISE_IDEAS, PROMISE_LIMITS } from "../lib/promises.mjs";
 import { HONEYPOT_FIELD } from "../lib/spamGuard.mjs";
 
+/** A field's label with how much of its limit is used. Screen readers get the limit once, through `id`, not every key press. */
+function LimitLabel({ children, id, value, max }) {
+  return (
+    <span className="promise-label">
+      <span>{children}</span>
+      <span className={`promise-count${value.length >= max ? " is-full" : ""}`} aria-hidden="true">{value.length}/{max}</span>
+      <span id={id} hidden>Up to {max} characters</span>
+    </span>
+  );
+}
+
 /**
  * The pop-up where a visitor puts their names and promise on a ball. It opens by itself on the first visit
  * (HomePage) and from "Make our promise". Closing it keeps what was typed until the page is left.
@@ -76,11 +87,11 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
             <p>Put your names on the ball and add it to the pack’s.</p>
             <div className="join-trap" aria-hidden="true"><label>Website<input type="text" name={HONEYPOT_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" /></label></div>
             <div className="promise-names">
-              <label>Your furbaby<input type="text" maxLength={PROMISE_LIMITS.furbaby} autoComplete="off" placeholder="Mochi" value={furbaby} onChange={(e) => setFurbaby(e.target.value)} /></label>
-              <label>You, first name only<input type="text" required maxLength={PROMISE_LIMITS.person} autoComplete="given-name" placeholder="Ana" value={person} onChange={(e) => setPerson(e.target.value)} /></label>
+              <label><LimitLabel id="promise-furbaby-max" value={furbaby} max={PROMISE_LIMITS.furbaby}>Your furbaby</LimitLabel><input type="text" aria-describedby="promise-furbaby-max" maxLength={PROMISE_LIMITS.furbaby} autoComplete="off" placeholder="Mochi" value={furbaby} onChange={(e) => setFurbaby(e.target.value)} /></label>
+              <label><LimitLabel id="promise-person-max" value={person} max={PROMISE_LIMITS.person}>You, first name only</LimitLabel><input type="text" aria-describedby="promise-person-max" required maxLength={PROMISE_LIMITS.person} autoComplete="given-name" placeholder="Ana" value={person} onChange={(e) => setPerson(e.target.value)} /></label>
             </div>
             <small>No dog yet? Leave the first one blank.</small>
-            <label className="promise-text">Our promise for 2027<textarea rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
+            <label className="promise-text"><LimitLabel id="promise-text-max" value={promise} max={PROMISE_LIMITS.promise}>Our promise for 2027</LimitLabel><textarea aria-describedby="promise-text-max" rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
             <div className="promise-ideas"><span>Need an idea?</span>
               {PROMISE_IDEAS.map((idea) => <button type="button" className="promise-link" key={idea.label} onClick={() => setPromise(idea.text)}>{idea.label}</button>)}
             </div>

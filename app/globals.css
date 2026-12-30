@@ -2547,8 +2547,7 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-ball { position: relative; display: block; aspect-ratio: 1; container-type: inline-size; color: #1b1204; }
 .promise-ball.is-green, .promise-ball.is-red { color: #fff3cf; }
 .promise-ball img { display: block; width: 100%; height: 100%; }
-.promise-ball-names { position: absolute; left: 19%; top: 4%; width: 60%; height: 87%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Oleo Script", cursive; font-weight: 700; line-height: 1.12; white-space: nowrap; }
-.promise-ball-person { font-size: 9.5cqw; }
+.promise-ball-names { position: absolute; left: 19%; top: 4%; width: 60%; height: 87%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Oleo Script", cursive; font-weight: 700; line-height: 1.12; text-align: center; white-space: nowrap; }
 
 .promise-dialog { width: min(1000px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 24px; background: var(--cream); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 .promise-dialog::backdrop { background: rgba(13,13,13,.62); }
@@ -2560,10 +2559,16 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-form label { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
 .promise-dialog .promise-form h2:focus-visible, .promise-lawn h2:focus-visible { outline: none; }
 .promise-form small { display: block; margin-top: 6px; font-size: 14px; color: #5b5446; }
-.promise-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 20px; }
+.promise-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.promise-count { flex: none; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: #5b5446; }
+.promise-count.is-full { font-weight: 700; color: #a03521; }
+.promise-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 24px; margin-top: 20px; }
 .promise-names input, .promise-text textarea { display: block; box-sizing: border-box; width: 100%; padding: 4px 0; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); }
+/* A thicker gold line, not a box: the box ran through the label and its count. */
+.promise-dialog .promise-form :is(.promise-names input, .promise-text textarea):focus { outline: none !important; border-bottom-color: #8a6828; box-shadow: 0 2px 0 #8a6828; }
 .promise-names input { font: 700 28px/1.3 "Oleo Script", cursive; }
-.promise-text textarea { resize: none; font: 400 23px/1.25 "DM Serif Display", serif; }
+/* Grows with a long promise, so its start never scrolls out of sight (older browsers scroll). */
+.promise-text textarea { field-sizing: content; min-height: 66px; resize: none; font: 400 23px/1.25 "DM Serif Display", serif; }
 .promise-form ::placeholder { color: #766d5b; opacity: 1; }
 .promise-form .promise-text { margin-top: 18px; }
 .promise-ideas { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; margin-top: 6px; font-size: 14px; color: #5b5446; }
@@ -2581,6 +2586,7 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-lawn h2 + p { margin: 14px 0 0; font-size: 17px; }
 .promise-note { flex: 2 1 340px; box-sizing: border-box; min-height: 172px; padding: clamp(20px, 2vw, 28px) clamp(20px, 2.4vw, 34px); background: #fff6df; color: var(--ink); }
 .promise-note p { margin: 0; font: 400 clamp(26px, 2.7vw, 38px)/1.15 "DM Serif Display", serif; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+.promise-note p.is-long { font-size: clamp(22px, 2vw, 29px); line-height: 1.25; }
 .promise-note strong { display: block; margin-top: 12px; font: 700 clamp(21px, 1.8vw, 26px)/1.2 "Oleo Script", cursive; color: #7a5310; }
 .promise-note small { display: block; margin-top: 8px; font-size: 14px; color: #5b5446; }
 .promise-balls { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 30px; max-width: 1328px; margin: 44px auto 0; padding: 0; list-style: none; }

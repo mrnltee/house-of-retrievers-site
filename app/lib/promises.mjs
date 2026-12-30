@@ -1,6 +1,6 @@
 /** Rules for the 2027 promises (home page campaign, /api/promises and admin → Promises). */
 
-export const PROMISE_LIMITS = { furbaby: 10, person: 10, promise: 90 };
+export const PROMISE_LIMITS = { furbaby: 16, person: 16, promise: 140 };
 export const BALLS = ["gold", "green", "cream", "red"];
 export const PROMISE_STATUSES = ["pending", "approved", "hidden"];
 export const PER_PAGE = 14;
@@ -37,5 +37,14 @@ export function cleanPromise(input) {
 
 /** What the website may know about a promise: never its status or who checked it. */
 export const publicPromise = (row) => ({ id: Number(row.id), furbaby: row.furbaby_name || "", person: row.person_name, promise: row.promise, ball: BALLS.includes(row.ball) ? row.ball : "gold" });
+
+/** How a name sits on the ball: a long one with a space takes two lines, split as evenly as it can be. */
+export function ballLines(name) {
+  const words = name.split(" ");
+  if (name.length < 10 || words.length < 2) return [name];
+  const splits = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]);
+  const longest = (lines) => Math.max(...lines.map((line) => line.length));
+  return splits.reduce((best, lines) => (longest(lines) < longest(best) ? lines : best));
+}
 
 export const promiseNames = ({ furbaby, person }) => (furbaby ? `${furbaby} & ${person}` : person);

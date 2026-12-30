@@ -1,12 +1,20 @@
-/** A tennis ball with a furbaby's and furparent's names on it. The lettering scales with the ball. */
+import { Fragment } from "react";
+import { ballLines } from "../lib/promises.mjs";
+
+/** Lettering size as a share of the ball: the longer the line, the smaller, but never too small to read. */
+const fit = (length, most, least) => ({ fontSize: `max(${least}px, ${Math.min(most, 92 / Math.max(length, 4)).toFixed(2)}cqw)` });
+
+/** A tennis ball with a furbaby's and furparent's names on it. The lettering scales with the ball and the names. */
 export default function PromiseBall({ furbaby, person, ball = "gold" }) {
-  const name = furbaby || person || "You";
+  const lines = ballLines(furbaby || person || "You");
   return (
     <span className={`promise-ball is-${ball}`}>
       <img src={`/promises/ball-${ball}.webp`} alt="" width="480" height="480" />
       <span className="promise-ball-names">
-        <span style={{ fontSize: `${Math.min(17, 92 / Math.max(name.length, 4))}cqw` }}>{name}</span>
-        {furbaby && person ? <span className="promise-ball-person">&amp; {person}</span> : null}
+        <span style={fit(Math.max(...lines.map((line) => line.length)), lines.length > 1 ? 13 : 17, 9)}>
+          {lines.map((line, i) => <Fragment key={line + i}>{i > 0 ? <br /> : null}{line}</Fragment>)}
+        </span>
+        {furbaby && person ? <span style={fit(person.length + 2, 9.5, 8)}>&amp; {person}</span> : null}
       </span>
     </span>
   );
