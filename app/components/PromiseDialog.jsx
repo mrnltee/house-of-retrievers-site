@@ -19,6 +19,8 @@ function LimitLabel({ children, id, value, max }) {
   );
 }
 
+const colorName = (colour) => colour[0].toUpperCase() + colour.slice(1);
+
 /**
  * The pop-up where a visitor puts their names and promise on a ball. It opens by itself on the first visit
  * (HomePage) and from "Make your promise". Closing it keeps what was typed until the page is left.
@@ -44,7 +46,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
     dialog.current?.showModal();
     dialog.current?.querySelector("h2")?.focus();
   }, [open]);
-  // Starts on any of the four, so the gallery stays mixed. Picked in the browser: the page is cached for everyone.
+  // Starts on any of them, so the gallery stays mixed. Picked in the browser: the page is cached for everyone.
   useEffect(() => setBall(pickBall()), []);
   // The button they pressed is gone once it's sent: take them to the good news.
   useEffect(() => { if (sent) { dialog.current?.querySelector("h2")?.focus(); hop(0.12); } }, [sent]);
@@ -99,11 +101,11 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
             </div>
             <small>No dog yet? Leave the first one blank.</small>
             <fieldset className="promise-colours">
-              <legend>Ball color</legend>
+              <legend>Ball color <span aria-hidden="true">{colorName(ball)}</span></legend>
               {BALLS.map((colour) => (
-                <label key={colour} title={colour[0].toUpperCase() + colour.slice(1)}>
+                <label key={colour} title={colorName(colour)}>
                   <input type="radio" name="ball" value={colour} checked={ball === colour} onChange={() => { setBall(colour); hop(0.1); }} />
-                  <img src={`/promises/ball-${colour}.webp`} alt={colour[0].toUpperCase() + colour.slice(1)} width="38" height="38" />
+                  <img src={`/promises/ball-${colour}-s.webp`} alt={colorName(colour)} width="38" height="38" />
                 </label>
               ))}
             </fieldset>

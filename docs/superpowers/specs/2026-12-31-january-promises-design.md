@@ -11,6 +11,7 @@ differs, this list wins:
 - The gallery shows 14 at a time on every screen size.
 - Names can have 16 characters and promises 140, each with a live count. Lettering on the ball shrinks to fit, and long
   names take two lines.
+- The ball comes in ten colors, not four: gold, orange, red, pink, purple, blue, green, lime, cream and black.
 
 Mockup (private to the owner): the "Look 3" artboards, desktop and phone, on the
 "HoR January 2027 campaign mockup" canvas. The canvas is the reference for look, copy and layout;
@@ -102,7 +103,7 @@ Order on the home page: hero, the ball form, the gallery, then **Coming up** and
 Asked for by the owner: "add a reaction, either heart, thumbs up, celebration, etc. add some interesting animations".
 
 - **Four reactions on the open promise:** heart, thumbs up, celebration, and a paw for HoR. Each is an outline until
-  pressed, then a small tennis ball in one of the campaign's four colors. Pressing it again takes it back.
+  pressed, then a small tennis ball: red, green, gold or cream. Pressing it again takes it back.
 - **Only how many is kept, never who.** One of each per browser is that browser's own memory, so the counts are a
   cheer and not a vote. The alternative, an ID for every visitor, would keep more about people than this needs.
 - **Everything moves like a ball.** Balls drop onto the grass as they come into view, hop when picked and spin when

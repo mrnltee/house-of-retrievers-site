@@ -1,7 +1,8 @@
 /** Rules for the 2027 promises (home page campaign, /api/promises and admin → Promises). */
 
 export const PROMISE_LIMITS = { furbaby: 16, person: 16, promise: 140 };
-export const BALLS = ["gold", "green", "cream", "red"];
+/** In the order the picker shows them. A new one needs its pictures (`ball-<color>.webp`, `-s` for small), its lettering in globals.css and a migration. */
+export const BALLS = ["gold", "orange", "red", "pink", "purple", "blue", "green", "lime", "cream", "black"];
 /** The colour someone picked, or any of them when there is none (an older open tab, or a ball HoR adds by hand). */
 export const pickBall = (picked) => (BALLS.includes(picked) ? picked : BALLS[Math.floor(Math.random() * BALLS.length)]);
 export const PROMISE_STATUSES = ["pending", "approved", "hidden"];

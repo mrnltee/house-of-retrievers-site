@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { BALLS, PROMISE_IDEAS, REACTIONS, ballLines, cleanPromise, pickBall, promiseNames, publicPromise, readReaction } from "./promises.mjs";
 
 const ok = { furbaby: "Mochi", person: "Ana", promise: "We’ll join our first pack walk." };
@@ -29,7 +29,7 @@ test("contact details never get through", () => {
 });
 
 test("the website never gets the status or the reviewer", () => {
-  const shown = publicPromise({ id: "7", furbaby_name: null, person_name: "Ana", promise: "Hi", ball: "blue", status: "pending", reviewed_by: "x@y.z" });
+  const shown = publicPromise({ id: "7", furbaby_name: null, person_name: "Ana", promise: "Hi", ball: "teal", status: "pending", reviewed_by: "x@y.z" });
   assert.deepEqual(shown, { id: 7, furbaby: "", person: "Ana", promise: "Hi", ball: "gold", reactions: { heart: 0, thumbsUp: 0, party: 0, paw: 0 } });
   assert.equal(promiseNames(shown), "Ana");
   assert.equal(promiseNames({ furbaby: "Mochi", person: "Ana" }), "Mochi & Ana");
@@ -43,9 +43,9 @@ test("long names with a space take two even lines on the ball", () => {
   assert.deepEqual(ballLines("Sir Max A Lot"), ["Sir Max", "A Lot"]);
 });
 
-test("a picked ball colour is kept; anything else becomes one of the four", () => {
+test("a picked ball colour is kept; anything else becomes one of ours", () => {
   for (const ball of BALLS) assert.equal(pickBall(ball), ball);
-  for (const odd of [undefined, "", "blue", ["red"], {}]) assert.ok(BALLS.includes(pickBall(odd)));
+  for (const odd of [undefined, "", "teal", ["red"], {}]) assert.ok(BALLS.includes(pickBall(odd)));
 });
 
 test("a reaction is one of ours, on a real promise, given or taken back", () => {
@@ -70,5 +70,14 @@ test("every reaction has an icon, its own ball and its own burst", () => {
     assert.match(icons, new RegExp(`^  ${key}: `, "m"), key);
     assert.ok(css.includes(`.promise-react .is-${key} {`), `${key} ball`);
     assert.ok(css.includes(`.promise-burst.is-${key} > span {`), `${key} burst`);
+  }
+});
+
+test("every ball colour has its two pictures, and the database takes it", () => {
+  for (const colour of ["orange", "lime", "purple", "black"]) assert.ok(BALLS.includes(colour), colour);
+  const allowed = readdirSync("db/migrations").sort().map((name) => readFileSync(`db/migrations/${name}`, "utf8")).filter((sql) => /ball IN \(/.test(sql)).at(-1);
+  for (const colour of BALLS) {
+    for (const size of ["", "-s"]) assert.ok(existsSync(`public/promises/ball-${colour}${size}.webp`), colour + size);
+    assert.ok(allowed.includes(`'${colour}'`), `${colour} in the last migration that lists them`);
   }
 });

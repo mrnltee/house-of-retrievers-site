@@ -10,7 +10,8 @@ export default function PromiseBall({ furbaby, person, ball = "gold" }) {
   return (
     <span className={`promise-ball is-${ball}`}>
       <span className="promise-ball-body">
-        <img src={`/promises/ball-${ball}.webp`} alt="" width="480" height="480" />
+        {/* The small picture, already loaded by the color picker, shows until the big one is in; the key drops the last color at once. */}
+        <img key={ball} src={`/promises/ball-${ball}.webp`} style={{ backgroundImage: `url(/promises/ball-${ball}-s.webp)` }} alt="" width="480" height="480" />
         <span className="promise-ball-names">
           <span style={fit(Math.max(...lines.map((line) => line.length)), lines.length > 1 ? 13 : 17, 9)}>
             {lines.map((line, i) => <Fragment key={line + i}>{i > 0 ? <br /> : null}{line}</Fragment>)}
