@@ -69,7 +69,7 @@ Order on the home page: hero, the ball form, the gallery, then **Coming up** and
   the gallery is hidden).
 - The header sits on near-black with the reverse logo, as it does when pinned today. No change to the logo.
 - **The dogs swap places.** Nine on computers, five on phones. Each visit gets a random line-up, and
-  pressing the red ball shuffles again. Rules, from the mockup's `lineup()`:
+  pressing the blue ball shuffles again. Rules, from the mockup's `lineup()`:
   - every dog faces the ball, mirrored when it lands on the other side;
   - five sit in the back row, one small and one tall dog in front on each side;
   - the Aspin takes the middle of its row with the Shih Tzu in front, which covers the part painted in by hand;

@@ -40,7 +40,7 @@ export default function PromiseHero({ canPromise, hasPromises, onPromise }) {
       <div className="promise-scene">
         <picture>
           <source media="(max-width: 640px)" srcSet="/promises/park-phone.webp" />
-          <img className="promise-sky" src="/promises/park.webp" alt="Illustration: dogs of many breeds sit in a grassy dog park at sunrise, watching a red tennis ball fly over the ramp and tunnel" fetchPriority="high" />
+          <img className="promise-sky" src="/promises/park.webp" alt="Illustration: dogs of many breeds sit in a grassy dog park at sunrise, watching a blue tennis ball fly over the ramp and tunnel" fetchPriority="high" />
         </picture>
         <div className="promise-copy">
           <p className="promise-tagline">Good dogs. Good people. Greater Good.</p>
