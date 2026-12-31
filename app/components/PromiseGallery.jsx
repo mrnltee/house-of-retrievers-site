@@ -1,8 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PromiseBall from "./PromiseBall";
 import PromiseReactions from "./PromiseReactions";
+import ShareMenu from "./ShareMenu";
+import { trackCta } from "../lib/analytics.mjs";
 import { bounce, calm } from "../lib/promiseMotion.mjs";
 import { promiseNames } from "../lib/promises.mjs";
+import { promiseShare } from "../lib/share.mjs";
 
 /** One ball on the grass. It drops in the first time it comes into view; `late` ones were added since the page opened, so they always do. */
 function LawnBall({ promise, open, late, onPick }) {
@@ -30,19 +33,21 @@ function LawnBall({ promise, open, late, onPick }) {
 }
 
 /**
- * Approved promises as balls on the grass; pressing one reads it out above, where visitors can cheer it on. `mine` is this
- * visitor's own, first: it shows here at once, before the cached page catches up or while HoR takes a look.
+ * Approved promises as balls on the grass; pressing one reads it out above, where visitors can cheer it on and share it.
+ * `mine` is this visitor's own, first: it shows here at once, before the cached page catches up or while HoR takes a look.
+ * `shared` is the one a shared link opens at; whoever follows it gets a button to make their own.
  */
-export default function PromiseGallery({ first, more: moreAtFirst, mine }) {
+export default function PromiseGallery({ first, more: moreAtFirst, mine, shared, onPromise }) {
   const [extra, setExtra] = useState([]);
   const [more, setMore] = useState(moreAtFirst);
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(shared?.id);
   const [error, setError] = useState("");
   const [awake, setAwake] = useState(false);
   const note = useRef(null);
   const balls = useRef(null);
   useEffect(() => setAwake(true), []);
-  const approved = [...first, ...extra];
+  const listed = [...first, ...extra];
+  const approved = shared && !listed.some((p) => p.id === shared.id) ? [shared, ...listed] : listed;
   const waiting = mine && !approved.some((p) => p.id === mine.id);
   const all = waiting ? [mine, ...approved] : approved;
   if (!all.length) return null;
@@ -71,7 +76,7 @@ export default function PromiseGallery({ first, more: moreAtFirst, mine }) {
   return (
     <section className="promise-lawn" id="promises" aria-labelledby="promises-title">
       <div className="promise-lawn-head">
-        <div><h2 id="promises-title" tabIndex={-1}>What the pack has promised</h2><p>Tap a ball to read its promise, then cheer it on.</p></div>
+        <div><h2 id="promises-title" tabIndex={-1}>What the pack has promised</h2><p>Tap a ball to read its promise, then cheer it on.</p>{shared ? <button type="button" className="button primary" onClick={() => { trackCta("make_promise", "shared_promise"); onPromise(); }}>Make your promise</button> : null}</div>
         <div className="promise-note" ref={note}>
           <div aria-live="polite">
             <div key={open.id} className="promise-read">
@@ -80,7 +85,12 @@ export default function PromiseGallery({ first, more: moreAtFirst, mine }) {
               {onlyMine ? <small>Only you can see this one until House of Retrievers has taken a look.</small> : null}
             </div>
           </div>
-          {onlyMine ? null : <PromiseReactions promise={open} onReact={() => bounce(balls.current.querySelector('[aria-pressed="true"]').firstElementChild, 0.5, { spin: true })} />}
+          {onlyMine ? null : (
+            <div className="promise-foot">
+              <PromiseReactions promise={open} onReact={() => bounce(balls.current.querySelector('[aria-pressed="true"]').firstElementChild, 0.5, { spin: true })} />
+              <ShareMenu key={open.id} share={promiseShare(open, open.id === mine?.id)} />
+            </div>
+          )}
         </div>
       </div>
       <ul className="promise-balls" ref={balls}>

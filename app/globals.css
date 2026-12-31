@@ -737,12 +737,12 @@ main:focus { outline: none; }
 .share { position: relative; }
 .share-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(17,17,17,.35); background: white; color: var(--ink); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
 .share-panel { position: absolute; z-index: 20; left: 0; bottom: calc(100% + 8px); width: 240px; background: white; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgba(17,17,17,.16); padding: 8px; }
-.share-inline .share-panel { position: static; width: auto; box-shadow: none; border: 0; padding: 0; }
+.share-inline .share-panel { position: static; width: auto; box-shadow: none; border: 0; padding: 0; background: none; }
 .share-options { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
 .share-inline .share-options { display: flex; flex-wrap: wrap; gap: 8px; }
-.share-options a, .share-options button { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; cursor: pointer; }
+.share-options a, .share-options button { display: block; width: 100%; text-align: left; padding: 13px 12px; border-radius: 10px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); text-decoration: none; cursor: pointer; }
 .share-options a:hover, .share-options button:hover { background: var(--paper); }
-.share-inline .share-options a, .share-inline .share-options button { width: auto; border: 1px solid rgba(17,17,17,.35); border-radius: 999px; padding: 8px 14px; min-height: 40px; }
+.share-inline .share-options a, .share-inline .share-options button { display: flex; align-items: center; width: auto; border: 1px solid rgba(17,17,17,.35); border-radius: 999px; padding: 8px 14px; min-height: 44px; }
 .share-note { margin: 6px 4px 2px; font-size: 13px; color: var(--muted-on-light); }
 .share-note:empty { display: none; }
 
@@ -2555,8 +2555,7 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-toss img { display: block; width: 100%; height: auto; transition: transform .25s ease; }
 .promise-toss:hover img { transform: translateY(-6px) rotate(3deg); }
 
-.promise-ball { position: relative; display: block; aspect-ratio: 1; container-type: inline-size; color: #1b1204; }
-.promise-ball:is(.is-red, .is-purple, .is-blue, .is-green, .is-black) { color: #fff3cf; }
+.promise-ball { position: relative; display: block; aspect-ratio: 1; container-type: inline-size; }
 /* The shadow stays on the grass when the ball jumps (promiseMotion.mjs): the artwork's own oval, drawn whole under the ball, with the one in the picture cut off. */
 .promise-ball::before { content: ""; position: absolute; left: 6.4%; top: 74.6%; width: 73.7%; height: 22.5%; border-radius: 50%; background: rgba(24,28,10,.47); }
 .promise-ball-body { position: absolute; inset: 0; }
@@ -2571,9 +2570,9 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-preview { position: relative; }
 .promise-preview .promise-ball-names { transform: rotate(-5deg); }
 .promise-form h2 { margin: 0; padding-right: 36px; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; outline: none; }
-.promise-form > p { margin: 10px 0 0; line-height: 1.55; }
+.promise-form > p { margin: 10px 0 0; line-height: 1.55; text-wrap: pretty; }
 .promise-form label { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
-.promise-dialog .promise-form h2:focus-visible, .promise-lawn h2:focus-visible { outline: none; }
+.promise-dialog .promise-form h2:focus-visible, .promise-lawn h2:focus-visible { outline: none !important; } /* the site-wide ring is for things you can press */
 .promise-form small { display: block; margin-top: 6px; font-size: 14px; color: #5b5446; }
 .promise-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .promise-count { flex: none; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; color: #5b5446; }
@@ -2628,7 +2627,8 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-read small { display: block; margin-top: 8px; font-size: 14px; color: #5b5446; }
 
 /* Reactions (PromiseReactions.jsx): an outline that turns into a small tennis ball once it's yours. */
-.promise-react { --size: 48px; display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: auto; padding-top: 22px; }
+.promise-foot { display: flex; align-items: flex-start; gap: 24px; margin-top: auto; padding-top: 22px; }
+.promise-react { --size: 48px; display: flex; flex: 1; flex-wrap: wrap; gap: 10px 12px; }
 .promise-react .is-heart { --felt: #a63824 url(/promises/ball-red-s.webp); --on-felt: #fff3cf; }
 .promise-react .is-thumbsUp { --felt: #265c44 url(/promises/ball-green-s.webp); --on-felt: #fff3cf; }
 .promise-react .is-party { --felt: #e2aa4a url(/promises/ball-gold-s.webp); --on-felt: #1b1204; }
@@ -2644,16 +2644,36 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-react [aria-pressed="true"] .promise-react-ball::before { visibility: visible; }
 .promise-react [aria-pressed="true"] .promise-react-ball > span { background: var(--felt) 42% 34% / 115.4%; box-shadow: none; color: var(--on-felt); }
 .promise-react :is(.is-heart, .is-thumbsUp, .is-paw)[aria-pressed="true"] .promise-react-ball svg { fill: currentColor; }
-.promise-react-count { min-width: 1.1em; text-align: left; animation: promise-count .3s ease-out; }
+.promise-react-count { min-width: 1.8em; text-align: left; animation: promise-count .3s ease-out; } /* room for three digits, so the buttons stay evenly apart */
 @keyframes promise-count { from { opacity: 0; transform: translateY(70%); } }
 .promise-react > p { flex: 1 0 100%; margin: 0; font-size: 15px; font-weight: 700; color: #a03521; }
-@container (max-width: 400px) {
-  .promise-react { --size: 44px; gap: 10px 4px; justify-content: space-between; }
-  .promise-react button { gap: 5px; font-size: 15px; }
+/* Share (ShareMenu.jsx), ringed like the reactions. Its menu opens over the balls, not over the promise. */
+.promise-foot .share-toggle { min-height: 48px; font-size: 16px; }
+.promise-foot .share-toggle svg { color: #4f3d14; }
+.promise-foot .share-toggle, .promise-form .share-options :is(a, button) { border: 2px solid #8a7650; background: none; }
+.promise-foot .share-toggle:hover, .promise-form .share-options :is(a, button):hover { background: rgba(122,83,16,.14); }
+.promise-foot .share-panel { top: calc(100% + 8px); bottom: auto; left: auto; right: 0; }
+/* On phones and tablets: five round buttons in one line, edge to edge and evenly apart, each with its number (or "Share") underneath. */
+@container (max-width: 560px) {
+  .promise-foot { gap: calc((100cqw - 5 * 44px) / 4); }
+  .promise-react { --size: 44px; gap: 10px 0; justify-content: space-between; }
+  .promise-react button, .promise-foot .share-toggle { flex-direction: column; gap: 5px; font-size: 14px; line-height: 1; }
+  .promise-react-count { min-width: 0; min-height: 14px; }
+  .promise-foot .share-toggle, .promise-foot .share-toggle:hover { width: 44px; min-height: 0; padding: 0; border: 0; background: none; }
+  .promise-foot .share-toggle svg { box-sizing: border-box; width: 44px; height: 44px; padding: 9px; border: 2px solid #8a7650; border-radius: 50%; }
+  .promise-foot .share-toggle:hover svg { background: rgba(122,83,16,.14); }
 }
+/* In the pop-up: equal buttons that fill the column, "Share from this phone…" on a line of its own where there is one. */
+.promise-actions + p { margin-top: 26px; font-size: 15px; font-weight: 700; }
+.promise-form .share { margin-top: 10px; }
+.promise-form .share-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.promise-form .share-options :is(a, button) { justify-content: center; width: 100%; padding-inline: 4px; }
+.promise-form .share-options li:nth-last-child(5) { grid-column: 1 / -1; }
+@media (max-width: 900px) { .promise-form .share-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.promise-lawn-head .button { margin-top: 22px; }
 
 /* What a reaction sets off (PromiseBurst.jsx). --i counts the pieces, --x runs from -1 to 1 across them, --y is 0 to 1 at random. */
-.promise-burst { position: absolute; left: calc(var(--size) / 2); top: 50%; pointer-events: none; }
+.promise-burst { position: absolute; left: calc(var(--size) / 2); top: calc(var(--size) / 2); pointer-events: none; }
 .promise-burst > span { position: absolute; opacity: 0; }
 .promise-burst svg { display: block; fill: currentColor; }
 .promise-burst.is-heart > span { margin: -12px; font-size: calc(17px + var(--y) * 14px); color: #a63824; animation: promise-heart 1.6s ease-out calc(var(--i) * 60ms); }

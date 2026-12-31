@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import PromiseBall from "./PromiseBall";
 import PromiseBurst from "./PromiseBurst";
+import ShareMenu from "./ShareMenu";
 import { trackCta } from "../lib/analytics.mjs";
 import { PRIVACY_URL } from "../lib/siteSeo.mjs";
 import { bounce } from "../lib/promiseMotion.mjs";
 import { BALLS, PROMISE_IDEAS, PROMISE_LIMITS, pickBall } from "../lib/promises.mjs";
+import { promiseShare } from "../lib/share.mjs";
 import { HONEYPOT_FIELD } from "../lib/spamGuard.mjs";
 
 /** A field's label with how much of its limit is used. Screen readers get the limit once, through `id`, not every key press. */
@@ -89,6 +91,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
               <button type="button" className="button primary" onClick={() => { trackCta("join_from_promise", "promise_dialog"); onJoin(sent); }}>Join the pack <Icon name="arrow" size={20} /></button>
               <button type="button" className="promise-link" onClick={onSeeBall}>See your ball</button>
             </div>
+            {sent.live ? <><p>Share it with your friends:</p><ShareMenu share={promiseShare(sent, true)} inline /></> : null}
           </div>
         ) : (
           <form className="promise-form" onSubmit={submit}>
@@ -122,7 +125,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
             <div className="promise-ideas"><span>Need an idea?</span>
               {PROMISE_IDEAS.map((idea) => <button type="button" className="promise-link" key={idea.label} onClick={() => setPromise(idea.text)}>{idea.label}</button>)}
             </div>
-            <label className="promise-ok"><input type="checkbox" checked={ok} onChange={(e) => { setOk(e.target.checked); setError(""); }} /><span>House of Retrievers can show our names and promise on this website. <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy notice</a></span></label>
+            <label className="promise-ok"><input type="checkbox" checked={ok} onChange={(e) => { setOk(e.target.checked); setError(""); }} /><span>House of Retrievers can show our names and promise on this website, where anyone can share them. <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy notice</a></span></label>
             {error ? <p className="promise-error" role="alert">{error}</p> : null}
             <button type="submit" className="button promise-dark" disabled={sending}>{sending ? "Adding…" : "Add your promise"}</button>
           </form>

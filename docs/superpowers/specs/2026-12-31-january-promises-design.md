@@ -111,6 +111,22 @@ Asked for by the owner: "add a reaction, either heart, thumbs up, celebration, e
   walk across the note.
 - **With reduced motion** nothing moves; the button still turns into a ball and the count still changes.
 
+### Sharing (added 31 Dec 2026)
+
+Asked for by the owner: "add a share button to be posted on facebook, threads, x if possible".
+
+- **Where:** beside the reactions, for any promise, and on the thank-you screen, for the one just made. Facebook, X,
+  Threads and Copy link; phones also get their own share sheet, which reaches Messenger, Viber and Instagram.
+- **What gets posted:** a link to that promise's own page. The picture is the hero's park with their ball in the middle
+  and their promise across the sky, so the post shows the promise and not the usual home page photo.
+- **Who follows it** lands on that promise, with Make your promise beside it. The pop-up stays out of the way.
+- **Taken down or after January:** the link shows the usual home page.
+- **Ways considered:** sharing the plain home page (one line, but the post would show an old photo and no promise);
+  Next.js's own picture tool (needs extra font files and fetches emoji from another company's server); drawing it with
+  the tools the event QR codes and invitation cards already use (chosen).
+- **Permission:** the tick now says anyone can share the promise. The ones added before that agreed to being shown on
+  the website, which is where every shared link leads.
+
 ## Data
 
 Migration `128_promises.sql` (check the number at build time), additive:

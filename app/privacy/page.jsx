@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
           <section aria-labelledby="privacy-promises">
             <h2 id="privacy-promises">Your 2027 promise</h2>
-            <p>If you add a promise on our home page, we keep your first name, your furbaby&apos;s name, and what you wrote. With your permission, we show them on our website. You can ask us to take your promise down at any time.</p>
+            <p>If you add a promise on our home page, we keep your first name, your furbaby&apos;s name, and what you wrote. With your permission, we show them on our website, where anyone can share your promise on Facebook, X, Threads, and other places. A shared link shows your names and what you wrote. You can ask us to take your promise down at any time; posts people have already shared stay with them.</p>
           </section>
 
           <section aria-labelledby="privacy-ask">
