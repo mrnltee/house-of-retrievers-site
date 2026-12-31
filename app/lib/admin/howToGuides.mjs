@@ -653,8 +653,8 @@ Object.assign(GUIDES, {
     step(PHOTOGS, "edit1", "Past events show them under “Photos by”, and the media hub credits their photos.", { zoom: 1.35 }),
   ] },
   "promises-check": { title: "Check a promise", steps: [
-    step(PROMISES, "tabCheck", "Most promises show right away. Any that look rude, like spam or like code wait under To check.", { act: "click" }),
-    step(PROMISES, "approve1", "Read the names and the promise. If it’s fine, press Approve…", { act: "click", zoom: 1.35 }),
+    step(PROMISES, "tabCheck", "Promises show right away. Anything that looks like code is blocked, and a copy waits under To check.", { act: "click" }),
+    step(PROMISES, "approve1", "Read the names and the promise. If it’s harmless after all, press Approve…", { act: "click", zoom: 1.35 }),
     step(P(PROMISES, { confirm: { title: "Show this promise on the website?", note: "“We’ll join our first pack walk.”", yes: "Yes, approve" } }), "confirm", "…then confirm. It shows on the home page right away.", { act: "click" }),
     step(PROMISES, "hide1", "Rude, private or not a promise? Press Hide. It works on ones already on the website too.", { act: "click", zoom: 1.35 }),
   ] },

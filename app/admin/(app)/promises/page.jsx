@@ -11,11 +11,11 @@ import HowTo from "../HowTo";
 import { Flash, NotAllowed, PageHead } from "../ui";
 
 const TABS = [["pending", "To check"], ["approved", "On the website"], ["hidden", "Hidden"]];
-const EMPTY = { pending: "Nothing to check. Only promises that look rude, like spam or like code wait here.", approved: "None yet.", hidden: "Nothing hidden." };
+const EMPTY = { pending: "Nothing to check. If someone tries to add code, it’s blocked and a copy comes here.", approved: "None yet.", hidden: "Nothing hidden." };
 const when = (value) => new Date(value).toLocaleString("en-PH", { timeZone: "Asia/Manila", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const LIMIT = 200;
 
-/** Promises for 2027 (owner, 31 Dec 2026): clean ones show on the home page at once, doubtful ones wait here. */
+/** Promises for 2027 (owner, 31 Dec 2026): clean ones show on the home page at once; attempts to add code are kept here. */
 export default async function PromisesPage({ searchParams }) {
   const params = await searchParams;
   const { admin, allowed } = await pageAdmin("promises:view");
@@ -30,7 +30,7 @@ export default async function PromisesPage({ searchParams }) {
   const count = (status) => counts.find((c) => c.status === status)?.n || 0;
   return (
     <>
-      <PageHead title="Promises" lead="Promises for 2027 from the home page. Most show right away. Any that look rude, like spam or like code wait for you under To check.">
+      <PageHead title="Promises" lead="Promises for 2027 from the home page. They show right away. Swearing and ads are refused, and anything like code is blocked, with a copy under To check so you know someone tried.">
         <HowTo guide={PAGE_GUIDES.promises[0]} guides={PAGE_GUIDES.promises} className="btn ghost" />
         {edit && (
           <EditDialog label="+ Add a promise" buttonClass="btn gold" title="Add a promise" lead="For one a family sent you directly. It goes on the website right away.">

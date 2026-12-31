@@ -2591,12 +2591,16 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-colours label:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--ink); }
 .promise-colours label:has(:focus-visible) { outline: 3px solid #8a6828; outline-offset: 2px; }
 .promise-form .promise-text { margin-top: 14px; }
+.promise-rules { margin-top: 12px; font-size: 14px; line-height: 1.4; color: #5b5446; }
+.promise-rules p { margin: 0; }
+.promise-rules ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; margin: 4px 0 0; padding-left: 18px; }
+@media (max-width: 480px) { .promise-rules ul { grid-template-columns: minmax(0, 1fr); } }
 .promise-ideas { display: flex; flex-wrap: wrap; align-items: center; column-gap: 18px; margin-top: 6px; font-size: 14px; color: #5b5446; }
 .promise-link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font-size: inherit; text-decoration: underline; text-underline-offset: 5px; }
 .promise-form .promise-ok { display: flex; align-items: flex-start; gap: 12px; margin: 10px 0 18px; font-weight: 400; line-height: 1.45; }
 .promise-ok input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--ink); }
 .promise-ok a { text-decoration: underline; text-underline-offset: 3px; }
-.promise-form .promise-error { font-weight: 600; color: #a03521; }
+.promise-form .promise-error { margin: 0 0 14px; font-weight: 600; color: #a03521; }
 .promise-form .promise-actions { justify-content: flex-start; margin-top: 22px; }
 
 .promise-lawn { position: relative; padding: clamp(84px, 8vw, 124px) clamp(20px, 5vw, 76px) clamp(48px, 5.4vw, 80px); background: #34401c url(/promises/lawn.webp) center top / max(1440px, 100%) auto; color: #fff6df; }

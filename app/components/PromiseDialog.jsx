@@ -36,7 +36,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
   useEffect(() => {
     if (!open) { dialog.current?.close(); return; }
     if (dialog.current?.open) return;
-    openedAt.current = Date.now();
+    openedAt.current ||= Date.now(); // the first time: reopening keeps what was typed
     dialog.current?.showModal();
     dialog.current?.querySelector("h2")?.focus();
   }, [open]);
@@ -103,13 +103,22 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
                 </label>
               ))}
             </fieldset>
-            <label className="promise-text"><LimitLabel id="promise-text-max" value={promise} max={PROMISE_LIMITS.promise}>Our promise for 2027</LimitLabel><textarea aria-describedby="promise-text-max" rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
+            <label className="promise-text"><LimitLabel id="promise-text-max" value={promise} max={PROMISE_LIMITS.promise}>Our promise for 2027</LimitLabel><textarea aria-describedby="promise-text-max promise-rules" rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
+            <div className="promise-rules" id="promise-rules">
+              <p>It goes on the website right away. Please leave out:</p>
+              <ul>
+                <li>Swearing, or unkind words about anyone</li>
+                <li>Full names, addresses and contact details</li>
+                <li>Links, ads and selling</li>
+                <li>Code or scripts (we block these)</li>
+              </ul>
+            </div>
             <div className="promise-ideas"><span>Need an idea?</span>
               {PROMISE_IDEAS.map((idea) => <button type="button" className="promise-link" key={idea.label} onClick={() => setPromise(idea.text)}>{idea.label}</button>)}
             </div>
             <label className="promise-ok"><input type="checkbox" checked={ok} onChange={(e) => { setOk(e.target.checked); setError(""); }} /><span>House of Retrievers can show our names and promise on this website. <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy notice</a></span></label>
-            <button type="submit" className="button promise-dark" disabled={sending}>{sending ? "Adding…" : "Add our promise"}</button>
             {error ? <p className="promise-error" role="alert">{error}</p> : null}
+            <button type="submit" className="button promise-dark" disabled={sending}>{sending ? "Adding…" : "Add our promise"}</button>
           </form>
         )}
       </div>
