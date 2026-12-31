@@ -86,7 +86,6 @@ export default function Pack({ packView, setPackView, onSupport }) {
                     type="button"
                     className="family-flip-toggle"
                     onClick={() => toggleFamilyCard(family.group)}
-                    aria-label={isFlipped ? `Show the front of ${family.names}'s card` : `Flip ${family.names}'s card to see their photocard`}
                   >
                     <span className="family-flip-inner">
                       <span className="family-flip-face family-card-front" aria-hidden={isFlipped}>
@@ -100,6 +99,8 @@ export default function Pack({ packView, setPackView, onSupport }) {
                         <img loading="lazy" decoding="async" className="family-card-image" src={family.backImage} alt={`${family.names} back photocard`} />
                       </span>
                     </span>
+                    {/* No aria-label: the button is called what the side facing you says, so voice control and screen readers match the card. */}
+                    <span className="visually-hidden">Flip the card</span>
                   </button>
                   {/* A sibling of the flip button, not inside it: a link inside a button is invalid and unreachable for some screen readers. */}
                   <a className="family-social family-social-link" href={family.socialUrl} target="_blank" rel="noreferrer">{family.note}</a>

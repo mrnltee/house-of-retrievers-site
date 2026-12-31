@@ -308,24 +308,23 @@ h1 em, h2 em { color: var(--gold); font-weight: 400; }
 .family-card-front { background: inherit; }
 .family-card-back { background: inherit; transform: rotateY(180deg); }
 .family-card-image { display: block; width: 100%; height: 100%; object-fit: cover; }
-.family-card-info { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; padding: 72px 22px 22px; background: linear-gradient(180deg, transparent 0%, rgba(13,13,13,.78) 100%); color: white; text-align: left; }
-.family-card-info small { color: rgba(255,255,255,.76); }
+/* Dark enough by the first line of text (60px) for white to read on any photo, even a white one (WCAG 1.4.3). */
+.family-card-info { position: absolute; inset: auto 0 0; display: flex; flex-direction: column; padding: 60px 22px 22px; background: linear-gradient(180deg, transparent, rgba(13,13,13,.1) 16px, rgba(13,13,13,.34) 36px, rgba(13,13,13,.58) 60px, rgba(13,13,13,var(--shade, .8))); color: white; text-align: left; }
 .family-card-info strong { margin: 8px 0 7px; font-family: "DM Serif Display", serif; font-size: clamp(24px, 2.5vw, 34px); font-weight: 400; line-height: 1.05; }
 .family-card-info .family-social { color: rgba(255,255,255,.86); font-size: 12px; }
-.family-flip-card:hover .family-card-info, .family-flip-card:focus-visible .family-card-info { padding-bottom: 26px; background: linear-gradient(180deg, transparent 0%, rgba(13,13,13,.92) 100%); }
+.family-flip-card:hover .family-card-info, .family-flip-card:focus-visible .family-card-info { padding-bottom: 26px; --shade: .92; }
 .family-card.cream { background: var(--cream); }
 .family-card.gold { background: var(--gold); }
 .family-card.sage { background: var(--sage); }
 .family-card:nth-child(odd) { background: var(--cream); }
 .family-card:nth-child(even) { background: var(--taupe); color: var(--ink); }
 .family-card:nth-child(even) h3,
-.family-card:nth-child(even) small,
 .family-card:nth-child(even) p { color: var(--ink); }
 .family-card:nth-child(even) .family-avatar { color: var(--ink); border-color: rgba(13,13,13,.48); }
 .family-card:last-child { background: var(--forest); color: var(--cream); border: 1px solid rgba(167,133,63,.58); }
 .family-card:last-child h3 { color: var(--cream); }
-.family-card:last-child small,
-.family-card:last-child p { color: var(--gold); }
+.family-card.no-avatar small,
+.family-card.no-avatar p { color: #d9bf86; }
 .family-card small { text-transform: uppercase; letter-spacing: .12em; font-size: var(--text-caption); line-height: 1.35; }
 .family-avatar { width: 84px; height: 84px; display: grid; place-items: center; margin: 4px auto 18px; border: 1px dashed rgba(13,13,13,.48); border-radius: 50%; color: rgba(13,13,13,.62); }
 .family-card h3 { min-height: 2.2em; margin-top: 16px; }
@@ -689,7 +688,7 @@ main:focus { outline: none; }
 .family-flip-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .family-flip-card .family-card-info { padding-bottom: 48px; }
 .family-flip-card:hover .family-card-info, .family-flip-card:has(.family-flip-toggle:focus-visible) .family-card-info { padding-bottom: 52px; }
-.family-social-link { position: absolute; z-index: 2; left: 22px; bottom: 22px; color: rgba(255,255,255,.86); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+.family-social-link { position: absolute; z-index: 2; left: 14px; bottom: 9px; display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; color: rgba(255,255,255,.86); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
 .family-social-link:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .family-flip-card.is-flipped .family-social-link { visibility: hidden; }
 
