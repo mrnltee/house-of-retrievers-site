@@ -2525,9 +2525,10 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-tagline { margin: 0; font: italic 400 clamp(18px, 1.7vw, 26px)/1.25 "DM Serif Display", serif; }
 .promise-copy h1 { margin: 8px 0 0; font-size: clamp(48px, 6.4vw, 108px); line-height: 1; letter-spacing: -.03em; }
 .promise-copy h1 + p { max-width: 620px; margin: clamp(6px, .9vw, 14px) auto 0; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.5; text-wrap: balance; }
-.promise-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; margin-top: clamp(10px, 1.4vw, 22px); }
+.promise-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 28px; margin-top: clamp(14px, 1.7vw, 28px); }
 .promise-actions a { padding: 12px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
 .button.promise-dark { background: var(--ink); color: white; }
+.promise-copy .promise-dark { padding: 18px 32px; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.2; }
 .promise-hero :focus-visible, .promise-dialog :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .promise-park.is-phone { display: none; }
 .promise-dog { position: absolute; transition: left .6s ease; animation: promise-in .4s ease both; }
@@ -2556,13 +2557,18 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 
 .promise-ball { position: relative; display: block; aspect-ratio: 1; container-type: inline-size; color: #1b1204; }
 .promise-ball.is-green, .promise-ball.is-red { color: #fff3cf; }
-.promise-ball img { display: block; width: 100%; height: 100%; }
+/* The shadow stays on the grass when the ball jumps (promiseMotion.mjs): the artwork's own oval, drawn whole under the ball, with the one in the picture cut off. */
+.promise-ball::before { content: ""; position: absolute; left: 6.4%; top: 74.6%; width: 73.7%; height: 22.5%; border-radius: 50%; background: rgba(24,28,10,.47); }
+.promise-ball-body { position: absolute; inset: 0; }
+.promise-ball img { display: block; width: 100%; height: 100%; clip-path: circle(43.3% at 48.9% 47.8%); }
+.promise-ball[data-waiting]::before, .promise-ball[data-waiting] .promise-ball-body { opacity: 0; }
 .promise-ball-names { position: absolute; left: 19%; top: 4%; width: 60%; height: 87%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Oleo Script", cursive; font-weight: 700; line-height: 1.12; text-align: center; white-space: nowrap; }
 
 .promise-dialog { width: min(1000px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 24px; background: var(--cream); color: var(--ink); overflow: auto; overscroll-behavior: contain; }
 .promise-dialog::backdrop { background: rgba(13,13,13,.62); }
-.promise-box { position: relative; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: 36px; padding: 40px 44px; }
+.promise-box { position: relative; overflow: clip; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: 36px; padding: 40px 44px; }
 .promise-close { position: absolute; z-index: 2; top: 14px; right: 14px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(17,17,17,.08); color: inherit; }
+.promise-preview { position: relative; }
 .promise-preview .promise-ball-names { transform: rotate(-5deg); }
 .promise-form h2 { margin: 0; padding-right: 36px; font-size: clamp(32px, 3.6vw, 44px); line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; outline: none; }
 .promise-form > p { margin: 10px 0 0; line-height: 1.55; }
@@ -2603,19 +2609,96 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-form .promise-error { margin: 0 0 14px; font-weight: 600; color: #a03521; }
 .promise-form .promise-actions { justify-content: flex-start; margin-top: 22px; }
 
-.promise-lawn { position: relative; padding: clamp(84px, 8vw, 124px) clamp(20px, 5vw, 76px) clamp(48px, 5.4vw, 80px); background: #34401c url(/promises/lawn.webp) center top / max(1440px, 100%) auto; color: #fff6df; }
+.promise-lawn { position: relative; overflow-x: clip; padding: clamp(84px, 8vw, 124px) clamp(20px, 5vw, 76px) clamp(48px, 5.4vw, 80px); background: #34401c url(/promises/lawn.webp) center top / max(1440px, 100%) auto; color: #fff6df; }
 /* The hero's grass growing on into the lawn: the join between them runs through this strip, 74px down its 1728px art. */
 .promise-lawn::before { content: ""; position: absolute; z-index: 0; inset: calc(var(--strip) * -.042824) 0 auto; height: calc(var(--strip) * .233796); background: url(/promises/grass-edge.webp) center top / var(--strip) auto repeat-x; pointer-events: none; --strip: clamp(1080px, 100vw, 1680px); }
 .promise-lawn > * { position: relative; z-index: 1; }
-.promise-lawn-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px 64px; max-width: 1328px; margin: 0 auto; }
+.promise-lawn-head { z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 22px 64px; max-width: 1328px; margin: 0 auto; }
 .promise-lawn-head > :first-child { flex: 1 1 280px; }
 .promise-lawn h2 { margin: 0; font-size: clamp(42px, 4.6vw, 64px); line-height: 1; letter-spacing: -.03em; outline: none; }
-.promise-lawn h2 + p { margin: 14px 0 0; font-size: 17px; }
-.promise-note { flex: 2 1 340px; box-sizing: border-box; min-height: 172px; padding: clamp(20px, 2vw, 28px) clamp(20px, 2.4vw, 34px); background: #fff6df; color: var(--ink); }
-.promise-note p { margin: 0; font: 400 clamp(26px, 2.7vw, 38px)/1.15 "DM Serif Display", serif; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
-.promise-note p.is-long { font-size: clamp(22px, 2vw, 29px); line-height: 1.25; }
-.promise-note strong { display: block; margin-top: 12px; font: 700 clamp(21px, 1.8vw, 26px)/1.2 "Oleo Script", cursive; color: #7a5310; }
-.promise-note small { display: block; margin-top: 8px; font-size: 14px; color: #5b5446; }
+.promise-lawn h2 + p { margin: 14px 0 0; font-size: 17px; text-wrap: balance; }
+.promise-note { position: relative; container-type: inline-size; display: flex; flex-direction: column; flex: 2 1 340px; box-sizing: border-box; min-height: 240px; scroll-margin-top: 100px; padding: clamp(20px, 2vw, 28px) clamp(20px, 2.4vw, 34px); background: #fff6df; color: var(--ink); }
+.promise-read { animation: promise-read .3s ease-out; }
+@keyframes promise-read { from { opacity: 0; transform: translateY(8px); } }
+.promise-read p { margin: 0; font: 400 clamp(26px, 2.7vw, 38px)/1.15 "DM Serif Display", serif; letter-spacing: -.015em; text-wrap: balance; overflow-wrap: anywhere; }
+.promise-read p.is-long { font-size: clamp(22px, 2vw, 29px); line-height: 1.25; }
+.promise-read strong { display: block; margin-top: 12px; font: 700 clamp(21px, 1.8vw, 26px)/1.2 "Oleo Script", cursive; color: #7a5310; }
+.promise-read small { display: block; margin-top: 8px; font-size: 14px; color: #5b5446; }
+
+/* Reactions (PromiseReactions.jsx): an outline that turns into a small tennis ball once it's yours. */
+.promise-react { --size: 48px; display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: auto; padding-top: 22px; }
+.promise-react .is-heart { --felt: #a63824 url(/promises/ball-red.webp); --on-felt: #fff3cf; }
+.promise-react .is-thumbsUp { --felt: #265c44 url(/promises/ball-green.webp); --on-felt: #fff3cf; }
+.promise-react .is-party { --felt: #e2aa4a url(/promises/ball-gold.webp); --on-felt: #1b1204; }
+.promise-react .is-paw { --felt: #f6e6be url(/promises/ball-cream.webp); --on-felt: #1b1204; }
+.promise-react button { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; border-radius: 26px; background: none; color: var(--ink); font: 700 17px/1 "DM Sans", sans-serif; font-variant-numeric: tabular-nums; touch-action: manipulation; }
+.promise-react button:not(.is-paw) { position: relative; } /* the paws walk across the whole note, not out of their button */
+.promise-react-ball { position: relative; width: var(--size); height: var(--size); }
+.promise-react-ball::before { content: ""; position: absolute; left: 0; top: 80%; width: 85%; height: 26%; border-radius: 50%; background: rgba(24,28,10,.28); visibility: hidden; }
+.promise-react-ball > span { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 0 0 2px #8a7650; color: #4f3d14; transition: background-color .15s; }
+.promise-react-ball svg { transition: transform .15s ease-out; }
+.promise-react button:hover .promise-react-ball > span { background-color: rgba(122,83,16,.14); }
+.promise-react button:hover svg { transform: rotate(-10deg) scale(1.1); }
+.promise-react [aria-pressed="true"] .promise-react-ball::before { visibility: visible; }
+.promise-react [aria-pressed="true"] .promise-react-ball > span { background: var(--felt) 42% 34% / 115.4%; box-shadow: none; color: var(--on-felt); }
+.promise-react :is(.is-heart, .is-thumbsUp, .is-paw)[aria-pressed="true"] .promise-react-ball svg { fill: currentColor; }
+.promise-react-count { min-width: 1.1em; text-align: left; animation: promise-count .3s ease-out; }
+@keyframes promise-count { from { opacity: 0; transform: translateY(70%); } }
+.promise-react > p { flex: 1 0 100%; margin: 0; font-size: 15px; font-weight: 700; color: #a03521; }
+@container (max-width: 400px) {
+  .promise-react { --size: 44px; gap: 10px 4px; justify-content: space-between; }
+  .promise-react button { gap: 5px; font-size: 15px; }
+}
+
+/* What a reaction sets off (PromiseBurst.jsx). --i counts the pieces, --x runs from -1 to 1 across them, --y is 0 to 1 at random. */
+.promise-burst { position: absolute; left: calc(var(--size) / 2); top: 50%; pointer-events: none; }
+.promise-burst > span { position: absolute; opacity: 0; }
+.promise-burst svg { display: block; fill: currentColor; }
+.promise-burst.is-heart > span { margin: -12px; font-size: calc(17px + var(--y) * 14px); color: #a63824; animation: promise-heart 1.6s ease-out calc(var(--i) * 60ms); }
+.promise-burst.is-heart > span:nth-child(3n) { color: #d0644c; }
+@keyframes promise-heart {
+  0% { opacity: 0; transform: translateY(0) scale(.3); }
+  15% { opacity: 1; }
+  40% { transform: translate(calc(var(--x) * -18px), -64px) rotate(calc(var(--x) * -18deg)); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 52px), calc(-140px - var(--y) * 80px)) rotate(calc(var(--x) * 24deg)); }
+}
+.promise-burst.is-thumbsUp > span { width: 24px; height: 24px; margin: -12px; border-radius: 50%; background: 42% 34% / 115.4%; animation: promise-bounce 1.4s calc(var(--i) * 50ms); }
+.promise-burst.is-thumbsUp > span:nth-child(4n+1) { background-image: url(/promises/ball-gold.webp); }
+.promise-burst.is-thumbsUp > span:nth-child(4n+2) { background-image: url(/promises/ball-green.webp); }
+.promise-burst.is-thumbsUp > span:nth-child(4n+3) { background-image: url(/promises/ball-red.webp); }
+.promise-burst.is-thumbsUp > span:nth-child(4n) { background-image: url(/promises/ball-cream.webp); }
+@keyframes promise-bounce {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4); animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
+  8% { opacity: 1; }
+  24% { transform: translate(calc(var(--x) * 52px), calc(-74px - var(--y) * 44px)) rotate(calc(var(--x) * 140deg)); animation-timing-function: cubic-bezier(.6, 0, .9, .6); }
+  46% { transform: translate(calc(var(--x) * 104px), 12px) rotate(calc(var(--x) * 280deg)); animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
+  60% { transform: translate(calc(var(--x) * 136px), -20px) rotate(calc(var(--x) * 360deg)); animation-timing-function: cubic-bezier(.6, 0, .9, .6); }
+  74% { opacity: 1; transform: translate(calc(var(--x) * 164px), 12px) rotate(calc(var(--x) * 440deg)); animation-timing-function: linear; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 196px), 12px) rotate(calc(var(--x) * 560deg)); }
+}
+.promise-burst.is-party > span { width: 9px; height: 15px; margin: -7px -4px; background: #e2aa4a; animation: promise-confetti calc(1.5s + var(--y) * .4s); }
+.promise-burst.is-party > span:nth-child(4n+1) { background: #a63824; }
+.promise-burst.is-party > span:nth-child(4n+2) { background: #265c44; }
+.promise-burst.is-party > span:nth-child(5n) { width: 10px; height: 10px; border-radius: 50%; }
+@keyframes promise-confetti {
+  0% { opacity: 1; transform: translate(0, 0) scale(.3); animation-timing-function: cubic-bezier(.1, .7, .3, 1); }
+  38% { transform: translate(calc(var(--x) * 130px), calc(-80px - var(--y) * 110px)) rotate(calc(var(--x) * 260deg)) rotateX(180deg); animation-timing-function: cubic-bezier(.4, 0, .8, .7); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(var(--x) * 180px), calc(90px + var(--y) * 60px)) rotate(calc(var(--x) * 620deg)) rotateX(720deg); }
+}
+.promise-burst.is-paw { inset: 0; }
+.promise-burst.is-paw > span { left: calc(3% + var(--i) * 12%); top: calc(70% - var(--i) * 8.5%); font-size: 34px; color: #7a5310; animation: promise-paw 1.5s ease-out calc(var(--i) * 130ms); }
+.promise-burst.is-paw > span:nth-child(even) { margin: -26px 0 0 -12px; }
+.promise-burst.is-paw svg { transform: rotate(18deg); }
+@keyframes promise-paw {
+  0% { opacity: 0; transform: scale(1.4); }
+  12% { opacity: .36; transform: none; }
+  65% { opacity: .36; }
+  100% { opacity: 0; }
+}
+.promise-preview .promise-burst { left: 50%; top: 42%; }
+
 .promise-balls { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 30px; max-width: 1328px; margin: 44px auto 0; padding: 0; list-style: none; }
 .promise-balls li { width: 14.28%; }
 .promise-balls li:nth-child(4n+1) { transform: rotate(-6deg); }
@@ -2648,8 +2731,12 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
   .promise-park.is-phone { display: block; }
   .promise-copy { padding-inline: 20px; text-align: left; }
   .promise-copy h1 { font-size: clamp(46px, 14.4vw, 76px); line-height: .95; }
-  .promise-copy h1 + p { margin-inline: 0; text-wrap: pretty; }
-  .promise-actions { justify-content: flex-start; }
+  .promise-copy h1 + p { margin: 14px 0 0; text-wrap: pretty; }
+  .promise-actions { justify-content: flex-start; margin-top: 22px; }
   .promise-toss { left: 52.8%; top: 11.4%; width: 35.9%; }
 }
-@media (prefers-reduced-motion: reduce) { .promise-dog, .promise-toss img { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  .promise-dog, .promise-toss img, .promise-react-ball svg { transition: none !important; }
+  .promise-read, .promise-react-count { animation: none; }
+  .promise-burst { display: none; }
+}

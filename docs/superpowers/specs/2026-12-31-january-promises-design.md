@@ -64,7 +64,7 @@ Order on the home page: hero, the ball form, the gallery, then **Coming up** and
 ### Hero
 
 - Tagline "Good dogs. Good people. Greater Good.", then the h1 "What will you promise in 2027?".
-- Buttons: **Make our promise** (to the form) and **Read the promises** (to the gallery; left out while
+- Buttons: **Make your promise** (to the form) and **Read the promises** (to the gallery; left out while
   the gallery is hidden).
 - The header sits on near-black with the reverse logo, as it does when pinned today. No change to the logo.
 - **The dogs swap places.** Nine on computers, five on phones. Each visit gets a random line-up, and
@@ -96,6 +96,19 @@ Order on the home page: hero, the ball form, the gallery, then **Coming up** and
 - Balls on the grass in gold, green, cream and red, each with the names. Pressing one shows its promise above.
 - Newest first: 14 on computers, 12 on phones, then **Show more promises** adds the next set.
 - **Hidden until 6 promises are approved**, so it never looks empty. No sample promises ever go live.
+
+### Reactions and motion (added 31 Dec 2026)
+
+Asked for by the owner: "add a reaction, either heart, thumbs up, celebration, etc. add some interesting animations".
+
+- **Four reactions on the open promise:** heart, thumbs up, celebration, and a paw for HoR. Each is an outline until
+  pressed, then a small tennis ball in one of the campaign's four colors. Pressing it again takes it back.
+- **Only how many is kept, never who.** One of each per browser is that browser's own memory, so the counts are a
+  cheer and not a vote. The alternative, an ID for every visitor, would keep more about people than this needs.
+- **Everything moves like a ball.** Balls drop onto the grass as they come into view, hop when picked and spin when
+  cheered on, while their shadows stay on the ground. Hearts float up, tennis balls bounce out, confetti falls, and paws
+  walk across the note.
+- **With reduced motion** nothing moves; the button still turns into a ball and the count still changes.
 
 ## Data
 

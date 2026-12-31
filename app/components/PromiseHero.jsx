@@ -47,7 +47,7 @@ export default function PromiseHero({ canPromise, hasPromises, onPromise }) {
           <h1>What will you promise in 2027?</h1>
           <p>Pick one good thing you and your furbaby will do this year. Write it on a ball and add it to the pack’s.</p>
           <div className="promise-actions">
-            {canPromise ? <button type="button" className="button promise-dark" onClick={() => { trackCta("make_promise", "hero"); onPromise(); }}>Make our promise</button> : null}
+            {canPromise ? <button type="button" className="button promise-dark" onClick={() => { trackCta("make_promise", "hero"); onPromise(); }}>Make your promise</button> : null}
             {hasPromises ? <a href="#promises">Read the promises</a> : null}
           </div>
         </div>

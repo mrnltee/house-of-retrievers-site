@@ -14,6 +14,21 @@ export const PROMISE_IDEAS = [
   { label: "Meet the pack", text: "We’ll join our first pack walk." },
 ];
 
+/** The ways to cheer a promise on. The key is also its icon's name; a new one needs its own ball and burst in globals.css. */
+export const REACTIONS = [
+  { key: "heart", label: "Love this" },
+  { key: "thumbsUp", label: "Thumbs up" },
+  { key: "party", label: "Celebrate" },
+  { key: "paw", label: "High paw" },
+];
+
+/** Checks someone reacting (`on`) or taking it back. @returns {{ id: number, kind: string, step: 1 | -1 } | null} */
+export function readReaction(input) {
+  const { id, kind, on } = input || {};
+  if (!Number.isSafeInteger(id) || id < 1 || typeof on !== "boolean" || !REACTIONS.some((r) => r.key === kind)) return null;
+  return { id, kind, step: on ? 1 : -1 };
+}
+
 const tidy = (value) => (typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, " ").replace(/\s+/g, " ").trim() : "");
 const NAME = /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} .'’-]*$/u;
 const CONTACT = /https?:|www\.|@|\b[a-z0-9-]+\.(com|net|org|ph|io|me|co|info|shop|xyz)\b|(?:\d[\s().-]*){7,}/i;
@@ -38,7 +53,14 @@ export function cleanPromise(input) {
 }
 
 /** What the website may know about a promise: never its status or who checked it. */
-export const publicPromise = (row) => ({ id: Number(row.id), furbaby: row.furbaby_name || "", person: row.person_name, promise: row.promise, ball: BALLS.includes(row.ball) ? row.ball : "gold" });
+export const publicPromise = (row) => ({
+  id: Number(row.id),
+  furbaby: row.furbaby_name || "",
+  person: row.person_name,
+  promise: row.promise,
+  ball: BALLS.includes(row.ball) ? row.ball : "gold",
+  reactions: Object.fromEntries(REACTIONS.map(({ key }) => [key, Number(row.reactions?.[key]) || 0])),
+});
 
 /** How a name sits on the ball: a long one with a space takes two lines, split as evenly as it can be. */
 export function ballLines(name) {
