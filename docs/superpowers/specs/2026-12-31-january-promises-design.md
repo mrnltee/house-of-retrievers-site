@@ -127,6 +127,17 @@ Asked for by the owner: "add a share button to be posted on facebook, threads, x
 - **Permission:** the tick now says anyone can share the promise. The ones added before that agreed to being shown on
   the website, which is where every shared link leads.
 
+### Logo headbands (added 31 Dec 2026)
+
+Asked for by the owner: "add a festive 2027 head wear for the logos, the left dog wears 20 and the right one wear 27".
+
+- **A headband with big numbers**, gold with a red edge, in the lettering of the promise balls. The supplied dogs are
+  not redrawn; the headbands are laid over them and nod with their heads.
+- **Everywhere the live logo shows:** splash, header, footer, events, media hub, privacy and the 404 page. Off by itself
+  with the campaign.
+- **Ways considered:** numbers on springs (the springs turn to noise at header size) and a paper crown (the numbers get
+  too small to read on phones).
+
 ## Data
 
 Migration `128_promises.sql` (check the number at build time), additive:

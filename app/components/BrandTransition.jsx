@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { motionDurations, shouldShowIntro } from "../lib/brandMotion.mjs";
+import { LOGO_VIEWBOX } from "../lib/logoMomentsRig.mjs";
+import LogoYear from "./LogoYear";
 
 function AnimatedLogo() {
   return (
@@ -12,11 +14,14 @@ function AnimatedLogo() {
       <span className="brand-transition-head brand-transition-head-gold">
         <img className="brand-transition-layer" src="/house-of-retrievers-logo-reverse.png" alt="" />
       </span>
+      {/* The heads here are clipped pictures, so the headbands nod beside them. */}
+      <svg className="brand-transition-year brand-transition-year-gold" viewBox={LOGO_VIEWBOX}><LogoYear dog="golden" /></svg>
 
       <span className="brand-transition-cover brand-transition-cover-companion" />
       <span className="brand-transition-head brand-transition-head-companion">
         <img className="brand-transition-layer" src="/house-of-retrievers-logo-reverse.png" alt="" />
       </span>
+      <svg className="brand-transition-year brand-transition-year-companion" viewBox={LOGO_VIEWBOX}><LogoYear dog="lab" /></svg>
     </div>
   );
 }

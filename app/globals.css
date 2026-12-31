@@ -65,12 +65,12 @@ a { color: inherit; text-decoration: none; }
 .brand-transition-cover-companion { clip-path: polygon(26.5% 0.3%, 41.1% 0.3%, 41.1% 23%, 38.3% 31.3%, 33% 33.7%, 27.1% 28.9%); }
 .brand-transition-head-companion { clip-path: polygon(26.5% 0.3%, 41.1% 0.3%, 41.1% 25.4%, 38.4% 37.3%, 32.9% 39.7%, 27.1% 34.9%); }
 .brand-transition-head { transform: translateZ(0); }
-.brand-transition-head-gold { transform-origin: 9.9% 34.3%; animation: brand-gold-nod 3s cubic-bezier(.45, 0, .2, 1) both; }
-.brand-transition-head-companion { transform-origin: 31.7% 36.1%; animation: brand-companion-nod 3s cubic-bezier(.45, 0, .2, 1) both; }
+.brand-transition-head-gold, .brand-transition-year-gold { transform-origin: 9.9% 34.3%; animation: brand-gold-nod 3s cubic-bezier(.45, 0, .2, 1) both; }
+.brand-transition-head-companion, .brand-transition-year-companion { transform-origin: 31.7% 36.1%; animation: brand-companion-nod 3s cubic-bezier(.45, 0, .2, 1) both; }
 .brand-transition-interaction { animation: brand-overlay-interaction .56s ease both; }
 .brand-transition-interaction .brand-transition-mark { animation: brand-mark-interaction .56s ease both; }
-.brand-transition-interaction .brand-transition-head-gold { animation: brand-gold-nod-short .56s ease-in-out both; }
-.brand-transition-interaction .brand-transition-head-companion { animation: brand-companion-nod-short .56s ease-in-out both; }
+.brand-transition-interaction :is(.brand-transition-head-gold, .brand-transition-year-gold) { animation: brand-gold-nod-short .56s ease-in-out both; }
+.brand-transition-interaction :is(.brand-transition-head-companion, .brand-transition-year-companion) { animation: brand-companion-nod-short .56s ease-in-out both; }
 
 /* Intro runs 3s. The nods keep the timing they had in the old 4.2s cut
    (about 0.85s each); only the dead hold before and after them was trimmed. */
@@ -624,7 +624,7 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .brand-transition-mark, .brand-transition-head { opacity: 1; transform: none; animation: none !important; }
+  .brand-transition-mark, .brand-transition-head, .brand-transition-year { opacity: 1; transform: none; animation: none !important; }
 }
 
 /* Events — served at events.houseofretrieversph.org (see app/lib/eventsHost.mjs) */
@@ -766,6 +766,13 @@ main:focus { outline: none; }
 .hor-golden use { fill: var(--hor-gold); }
 .hor-lab use { fill: var(--hor-lab); }
 .hor-dog, .hor-part { transform-box: view-box; }
+/* The 2027 headbands (LogoYear.jsx). The numbers stand above the artwork, so the logo makes room inside its own box and nothing
+   around it moves. The media hub's small centred mark has room above it already. */
+html:not([data-new-year]) .logo-year { display: none; }
+[data-new-year] :not(.media-brand) > .hor-logo > * { transform: scale(.85); transform-origin: 0 100%; }
+[data-new-year] .brand-logo-frame { overflow: visible; } /* a dozing head leans a little past its edge */
+@media (max-width: 680px) { [data-new-year] .footer-brand .hor-logo > * { transform-origin: 50% 100%; } } /* centred there */
+.brand-transition-year { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .hor-logo-dogs[data-moment] .hor-dog,
 .hor-logo-dogs[data-moment] .hor-part {
   animation-duration: var(--hor-moment-duration, 1.5s);

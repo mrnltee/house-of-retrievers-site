@@ -2,6 +2,7 @@ import SmoothScroll from "./components/SmoothScroll";
 import LogoTint from "./components/LogoTint";
 import "./globals.css";
 import Script from "next/script";
+import { PROMISES_UNTIL } from "./lib/campaign.mjs";
 import {
   HOME_URL,
   SITE_DESCRIPTION,
@@ -64,7 +65,7 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     // suppressHydrationWarning covers this element's own attributes only: the admin sets
-    // data-admin-nav on <html> before paint (collapsed sidebar, app/admin/(app)/layout.jsx).
+    // data-admin-nav on <html> before paint (collapsed sidebar, app/admin/(app)/layout.jsx), and data-new-year is set below.
     <html lang="en" suppressHydrationWarning>
       <head>
         <script
@@ -73,6 +74,8 @@ export default function RootLayout({ children }) {
             __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
           }}
         />
+        {/* The logo's 2027 headbands (LogoYear.jsx), for as long as the January campaign. Decided here, before anything shows: some pages are built once and kept. */}
+        <script dangerouslySetInnerHTML={{ __html: `if(Date.now()<${PROMISES_UNTIL})document.documentElement.dataset.newYear=""` }} />
         {/* Fonts are self-hosted (see the top of globals.css). Preload the three the first screen uses. */}
         <link rel="preload" href="/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/dm-serif-display-latin-400-italic.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
