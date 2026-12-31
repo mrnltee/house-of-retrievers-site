@@ -19,7 +19,7 @@ function LimitLabel({ children, id, value, max }) {
 
 /**
  * The pop-up where a visitor puts their names and promise on a ball. It opens by itself on the first visit
- * (HomePage) and from "Make our promise". Closing it keeps what was typed until the page is left.
+ * (HomePage) and from "Make your promise". Closing it keeps what was typed until the page is left.
  */
 export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall }) {
   const dialog = useRef(null);
@@ -81,7 +81,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
             <p>{sent.live ? "Everyone can read it now." : "We’ll take a quick look before everyone else can see it."} Come and keep that promise with us?</p>
             <div className="promise-actions">
               <button type="button" className="button primary" onClick={() => { trackCta("join_from_promise", "promise_dialog"); onJoin(sent); }}>Join the pack <Icon name="arrow" size={20} /></button>
-              <button type="button" className="promise-link" onClick={onSeeBall}>See our ball</button>
+              <button type="button" className="promise-link" onClick={onSeeBall}>See your ball</button>
             </div>
           </div>
         ) : (
@@ -103,7 +103,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
                 </label>
               ))}
             </fieldset>
-            <label className="promise-text"><LimitLabel id="promise-text-max" value={promise} max={PROMISE_LIMITS.promise}>Our promise for 2027</LimitLabel><textarea aria-describedby="promise-text-max promise-rules" rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
+            <label className="promise-text"><LimitLabel id="promise-text-max" value={promise} max={PROMISE_LIMITS.promise}>Your promise for 2027</LimitLabel><textarea aria-describedby="promise-text-max promise-rules" rows={2} required maxLength={PROMISE_LIMITS.promise} value={promise} onChange={(e) => setPromise(e.target.value)} placeholder="We’ll…" /></label>
             <div className="promise-rules" id="promise-rules">
               <p>It goes on the website right away. Please leave out:</p>
               <ul>
@@ -118,7 +118,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
             </div>
             <label className="promise-ok"><input type="checkbox" checked={ok} onChange={(e) => { setOk(e.target.checked); setError(""); }} /><span>House of Retrievers can show our names and promise on this website. <a href={PRIVACY_URL} target="_blank" rel="noreferrer">Privacy notice</a></span></label>
             {error ? <p className="promise-error" role="alert">{error}</p> : null}
-            <button type="submit" className="button promise-dark" disabled={sending}>{sending ? "Adding…" : "Add our promise"}</button>
+            <button type="submit" className="button promise-dark" disabled={sending}>{sending ? "Adding…" : "Add your promise"}</button>
           </form>
         )}
       </div>

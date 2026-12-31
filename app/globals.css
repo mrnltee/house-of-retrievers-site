@@ -2525,9 +2525,10 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-tagline { margin: 0; font: italic 400 clamp(18px, 1.7vw, 26px)/1.25 "DM Serif Display", serif; }
 .promise-copy h1 { margin: 8px 0 0; font-size: clamp(48px, 6.4vw, 108px); line-height: 1; letter-spacing: -.03em; }
 .promise-copy h1 + p { max-width: 620px; margin: clamp(6px, .9vw, 14px) auto 0; font-size: clamp(16px, 1.4vw, 21px); line-height: 1.5; text-wrap: balance; }
-.promise-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 24px; margin-top: clamp(10px, 1.4vw, 22px); }
+.promise-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 28px; margin-top: clamp(14px, 1.7vw, 28px); }
 .promise-actions a { padding: 12px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
 .button.promise-dark { background: var(--ink); color: white; }
+.promise-copy .promise-dark { padding: 18px 32px; font-size: clamp(17px, 1.3vw, 20px); line-height: 1.2; }
 .promise-hero :focus-visible, .promise-dialog :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .promise-park.is-phone { display: none; }
 .promise-dog { position: absolute; transition: left .6s ease; animation: promise-in .4s ease both; }
@@ -2648,8 +2649,8 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
   .promise-park.is-phone { display: block; }
   .promise-copy { padding-inline: 20px; text-align: left; }
   .promise-copy h1 { font-size: clamp(46px, 14.4vw, 76px); line-height: .95; }
-  .promise-copy h1 + p { margin-inline: 0; text-wrap: pretty; }
-  .promise-actions { justify-content: flex-start; }
+  .promise-copy h1 + p { margin: 14px 0 0; text-wrap: pretty; }
+  .promise-actions { justify-content: flex-start; margin-top: 22px; }
   .promise-toss { left: 52.8%; top: 11.4%; width: 35.9%; }
 }
 @media (prefers-reduced-motion: reduce) { .promise-dog, .promise-toss img { transition: none !important; } }

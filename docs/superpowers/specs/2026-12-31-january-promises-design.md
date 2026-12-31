@@ -64,7 +64,7 @@ Order on the home page: hero, the ball form, the gallery, then **Coming up** and
 ### Hero
 
 - Tagline "Good dogs. Good people. Greater Good.", then the h1 "What will you promise in 2027?".
-- Buttons: **Make our promise** (to the form) and **Read the promises** (to the gallery; left out while
+- Buttons: **Make your promise** (to the form) and **Read the promises** (to the gallery; left out while
   the gallery is hidden).
 - The header sits on near-black with the reverse logo, as it does when pinned today. No change to the logo.
 - **The dogs swap places.** Nine on computers, five on phones. Each visit gets a random line-up, and
