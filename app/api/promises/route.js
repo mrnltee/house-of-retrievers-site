@@ -3,14 +3,16 @@ import { revalidatePath } from "next/cache";
 import { hasDatabase, sql } from "../../lib/db";
 import { promisesOn } from "../../lib/campaign.mjs";
 import { cleanPromise, pickBall, publicPromise } from "../../lib/promises.mjs";
-import { flagPromise } from "../../lib/promiseFilter.mjs";
+import { FLAG_ERRORS, flagPromise } from "../../lib/promiseFilter.mjs";
 import { loadPromises } from "../../lib/promisesStore";
 import { HONEYPOT_FIELD, RATE_LIMIT, checkFillTime, clientIp, createRateLimiter, isHoneypotTripped } from "../../lib/spamGuard.mjs";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Same spam guard as Join. A clean promise shows at once; a doubtful one waits for HoR (admin → Promises).
+// Same spam guard as Join. A clean promise shows at once; a flagged one is refused with what to change. Anything like
+// code is also kept under admin → Promises → To check, so HoR knows someone tried.
+const MAX_KEPT_CODE = 50;
 const limiter = createRateLimiter(RATE_LIMIT);
 const noStore = { "Cache-Control": "no-store" };
 const fail = (error, status, headers = {}) => NextResponse.json({ error }, { status, headers: { ...noStore, ...headers } });
@@ -28,15 +30,21 @@ export async function POST(request) {
   if (body?.ok !== true) return fail("Tick the box so we can show your ball here.", 400);
 
   const ball = pickBall(body?.ball);
+  // Faster than anyone types. Said out loud, so a real promise is never lost without a word.
+  if (checkFillTime(body?.elapsedMs) !== "ok") return fail("That was quick! Please press the button once more.", 400);
   // Bots: answer as if it worked, save nothing.
-  if (isHoneypotTripped(body?.[HONEYPOT_FIELD]) || checkFillTime(body?.elapsedMs) !== "ok") {
+  if (isHoneypotTripped(body?.[HONEYPOT_FIELD])) {
     return NextResponse.json({ promise: { id: 0, furbaby: value.furbaby || "", person: value.person, promise: value.promise, ball }, live: false }, { headers: noStore });
   }
   try {
     const flag = flagPromise(value);
-    const [row] = await sql("INSERT INTO promises (furbaby_name, person_name, promise, ball, flag, status) VALUES ($1, $2, $3, $4, $5, $6) RETURNING *", [value.furbaby, value.person, value.promise, ball, flag, flag ? "pending" : "approved"]);
-    if (!flag) revalidatePath("/");
-    return NextResponse.json({ promise: publicPromise(row), live: !flag }, { headers: noStore });
+    if (flag) {
+      if (flag === "code") await sql("INSERT INTO promises (furbaby_name, person_name, promise, ball, flag, status) SELECT $1, $2, $3, $4, 'code', 'pending' WHERE (SELECT count(*) FROM promises WHERE flag = 'code' AND status = 'pending') < $5", [value.furbaby, value.person, value.promise, ball, MAX_KEPT_CODE]);
+      return fail(FLAG_ERRORS[flag], 422);
+    }
+    const [row] = await sql("INSERT INTO promises (furbaby_name, person_name, promise, ball, status) VALUES ($1, $2, $3, $4, 'approved') RETURNING *", [value.furbaby, value.person, value.promise, ball]);
+    revalidatePath("/");
+    return NextResponse.json({ promise: publicPromise(row), live: true }, { headers: noStore });
   } catch (cause) {
     console.error("promise not saved", cause?.message);
     return fail("That didn’t go through. Mind trying again?", 500);

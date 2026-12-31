@@ -5,7 +5,8 @@ differs, this list wins:
 
 - It starts as soon as it is released, not on 7 January, and the holiday look is removed for good.
 - The form is a **pop-up** that opens by itself on the first visit, not a section on the page.
-- **No approval step for clean promises.** They show at once. Only ones that look rude, like spam or like code wait for HoR.
+- **No approval step for clean promises.** They show at once. Rude ones, spam and code are refused with what to change;
+  code attempts are also kept under To check.
 - So the gallery shows from the first promise; there is no minimum of 6.
 - The gallery shows 14 at a time on every screen size.
 - Names can have 16 characters and promises 140, each with a live count. Lettering on the ball shrinks to fit, and long
