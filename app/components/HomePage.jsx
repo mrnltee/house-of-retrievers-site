@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import BrandTransition from "./BrandTransition";
+import NewYearSong from "./NewYearSong";
 import Header from "./Header";
 import Hero from "./Hero";
 import PromiseHero from "./PromiseHero";
@@ -127,6 +128,7 @@ export default function HomePage({ journeySettings, journeyStops, nextEvent = nu
   return (
     <>
       <a href="#main" className="skip-link">Skip to content</a>
+      <NewYearSong />
       <ScrollProgress />
       <BrandTransition interactionId={joinTransitionId} onInteractionComplete={finishJoinTransition} onIntroEnd={greet} />
 

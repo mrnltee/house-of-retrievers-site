@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { GOLDEN_PATH, LAB_PATH, LOGO_VIEWBOX, logoRig } from "../lib/logoMomentsRig.mjs";
 import { logoTiming, momentSetFor, nextGap, pickMoment } from "../lib/logoMoments.mjs";
+import LogoYear from "./LogoYear";
 
 const ALT = "The House of Retrievers’ Society, Inc. — Paws for a Purpose";
 const WORDMARK = {
@@ -55,6 +56,7 @@ function Dog({ name, path, uid }) {
       {parts.map(([part, { origin }]) => (
         <g key={part} className={`hor-part hor-${name}-${part}`} style={{ transformOrigin: origin }}>
           <use href={`#${pathId}`} clipPath={`url(#${pathId}-${part})`} />
+          {part === "head" ? <LogoYear dog={name} /> : null}
         </g>
       ))}
     </g>
