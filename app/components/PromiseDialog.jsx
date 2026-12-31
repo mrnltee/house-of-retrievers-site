@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import Icon from "./Icon";
 import PromiseBall from "./PromiseBall";
+import PromiseBurst from "./PromiseBurst";
 import { trackCta } from "../lib/analytics.mjs";
 import { PRIVACY_URL } from "../lib/siteSeo.mjs";
+import { bounce } from "../lib/promiseMotion.mjs";
 import { BALLS, PROMISE_IDEAS, PROMISE_LIMITS, pickBall } from "../lib/promises.mjs";
 import { HONEYPOT_FIELD } from "../lib/spamGuard.mjs";
 
@@ -33,6 +35,8 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
+  const hop = (size) => bounce(dialog.current?.querySelector(".promise-ball"), size);
+
   useEffect(() => {
     if (!open) { dialog.current?.close(); return; }
     if (dialog.current?.open) return;
@@ -43,7 +47,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
   // Starts on any of the four, so the gallery stays mixed. Picked in the browser: the page is cached for everyone.
   useEffect(() => setBall(pickBall()), []);
   // The button they pressed is gone once it's sent: take them to the good news.
-  useEffect(() => { if (sent) dialog.current?.querySelector("h2")?.focus(); }, [sent]);
+  useEffect(() => { if (sent) { dialog.current?.querySelector("h2")?.focus(); hop(0.12); } }, [sent]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -74,7 +78,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
     <dialog ref={dialog} className="promise-dialog" aria-labelledby="promise-title" onClose={(e) => { if (e.target === e.currentTarget) onClose(); }} onClick={(e) => { if (e.target === dialog.current) onClose(); }} data-lenis-prevent>
       <div className="promise-box">
         <button type="button" className="promise-close" onClick={onClose} aria-label="Close"><Icon name="close" size={20} /></button>
-        <div className="promise-preview" aria-hidden="true"><PromiseBall furbaby={sent ? sent.furbaby : furbaby.trim()} person={sent ? sent.person : person.trim()} ball={sent?.ball || ball} /></div>
+        <div className="promise-preview" aria-hidden="true"><PromiseBall furbaby={sent ? sent.furbaby : furbaby.trim()} person={sent ? sent.person : person.trim()} ball={sent?.ball || ball} />{sent ? <PromiseBurst kind="party" /> : null}</div>
         {sent ? (
           <div className="promise-form">
             <h2 id="promise-title" tabIndex={-1}>Your ball is on the grass</h2>
@@ -98,7 +102,7 @@ export default function PromiseDialog({ open, onClose, onSent, onJoin, onSeeBall
               <legend>Ball color</legend>
               {BALLS.map((colour) => (
                 <label key={colour} title={colour[0].toUpperCase() + colour.slice(1)}>
-                  <input type="radio" name="ball" value={colour} checked={ball === colour} onChange={() => setBall(colour)} />
+                  <input type="radio" name="ball" value={colour} checked={ball === colour} onChange={() => { setBall(colour); hop(0.1); }} />
                   <img src={`/promises/ball-${colour}.webp`} alt={colour[0].toUpperCase() + colour.slice(1)} width="38" height="38" />
                 </label>
               ))}

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { BALLS, PROMISE_IDEAS, ballLines, cleanPromise, pickBall, promiseNames, publicPromise } from "./promises.mjs";
+import { readFileSync } from "node:fs";
+import { BALLS, PROMISE_IDEAS, REACTIONS, ballLines, cleanPromise, pickBall, promiseNames, publicPromise, readReaction } from "./promises.mjs";
 
 const ok = { furbaby: "Mochi", person: "Ana", promise: "We’ll join our first pack walk." };
 
@@ -29,7 +30,7 @@ test("contact details never get through", () => {
 
 test("the website never gets the status or the reviewer", () => {
   const shown = publicPromise({ id: "7", furbaby_name: null, person_name: "Ana", promise: "Hi", ball: "blue", status: "pending", reviewed_by: "x@y.z" });
-  assert.deepEqual(shown, { id: 7, furbaby: "", person: "Ana", promise: "Hi", ball: "gold" });
+  assert.deepEqual(shown, { id: 7, furbaby: "", person: "Ana", promise: "Hi", ball: "gold", reactions: { heart: 0, thumbsUp: 0, party: 0, paw: 0 } });
   assert.equal(promiseNames(shown), "Ana");
   assert.equal(promiseNames({ furbaby: "Mochi", person: "Ana" }), "Mochi & Ana");
 });
@@ -45,4 +46,29 @@ test("long names with a space take two even lines on the ball", () => {
 test("a picked ball colour is kept; anything else becomes one of the four", () => {
   for (const ball of BALLS) assert.equal(pickBall(ball), ball);
   for (const odd of [undefined, "", "blue", ["red"], {}]) assert.ok(BALLS.includes(pickBall(odd)));
+});
+
+test("a reaction is one of ours, on a real promise, given or taken back", () => {
+  assert.deepEqual(readReaction({ id: 12, kind: "heart", on: true }), { id: 12, kind: "heart", step: 1 });
+  assert.deepEqual(readReaction({ id: 12, kind: "paw", on: false }), { id: 12, kind: "paw", step: -1 });
+  const good = { id: 12, kind: "heart", on: true };
+  for (const bad of [null, "heart", {}, { ...good, id: 0 }, { ...good, id: -3 }, { ...good, id: 1.5 }, { ...good, id: "12" }, { ...good, kind: "angry" }, { ...good, kind: "constructor" }, { ...good, kind: ["heart"] }, { ...good, on: 1 }, { id: 12, kind: "heart" }]) {
+    assert.equal(readReaction(bad), null, JSON.stringify(bad));
+  }
+});
+
+test("a promise goes out with a number for each of our reactions, and no others", () => {
+  const row = { id: "5", person_name: "Ana", promise: "Walk more.", ball: "red" };
+  assert.deepEqual(publicPromise({ ...row, reactions: { heart: 3, angry: 9 } }).reactions, { heart: 3, thumbsUp: 0, party: 0, paw: 0 });
+  assert.deepEqual(publicPromise(row).reactions, { heart: 0, thumbsUp: 0, party: 0, paw: 0 });
+});
+
+test("every reaction has an icon, its own ball and its own burst", () => {
+  const icons = readFileSync("app/components/Icon.jsx", "utf8");
+  const css = readFileSync("app/globals.css", "utf8");
+  for (const { key } of REACTIONS) {
+    assert.match(icons, new RegExp(`^  ${key}: `, "m"), key);
+    assert.ok(css.includes(`.promise-react .is-${key} {`), `${key} ball`);
+    assert.ok(css.includes(`.promise-burst.is-${key} > span {`), `${key} burst`);
+  }
 });

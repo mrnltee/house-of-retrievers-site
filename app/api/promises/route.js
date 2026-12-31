@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { hasDatabase, sql } from "../../lib/db";
 import { promisesOn } from "../../lib/campaign.mjs";
-import { cleanPromise, pickBall, publicPromise } from "../../lib/promises.mjs";
+import { cleanPromise, pickBall, publicPromise, readReaction } from "../../lib/promises.mjs";
 import { FLAG_ERRORS, flagPromise } from "../../lib/promiseFilter.mjs";
 import { loadPromises } from "../../lib/promisesStore";
 import { HONEYPOT_FIELD, RATE_LIMIT, checkFillTime, clientIp, createRateLimiter, isHoneypotTripped } from "../../lib/spamGuard.mjs";
@@ -14,6 +14,8 @@ export const dynamic = "force-dynamic";
 // code is also kept under admin → Promises → To check, so HoR knows someone tried.
 const MAX_KEPT_CODE = 50;
 const limiter = createRateLimiter(RATE_LIMIT);
+// Roomier: four reactions on every ball, and phones on one network often share an address.
+const reactionLimiter = createRateLimiter({ limit: 120, windowMs: RATE_LIMIT.windowMs });
 const noStore = { "Cache-Control": "no-store" };
 const fail = (error, status, headers = {}) => NextResponse.json({ error }, { status, headers: { ...noStore, ...headers } });
 
@@ -47,6 +49,26 @@ export async function POST(request) {
     return NextResponse.json({ promise: publicPromise(row), live: true }, { headers: noStore });
   } catch (cause) {
     console.error("promise not saved", cause?.message);
+    return fail("That didn’t go through. Mind trying again?", 500);
+  }
+}
+
+/** Someone reacts to a promise everyone can see, or takes it back. Only the number is kept; the page itself catches up within 5 minutes. */
+export async function PATCH(request) {
+  if (!hasDatabase() || !promisesOn(Date.now())) return fail("Promises for 2027 are closed now. Thank you!", 410);
+  const rate = reactionLimiter.hit(clientIp(request.headers));
+  if (!rate.allowed) return fail("That’s a lot of love! Please wait a few minutes and try again.", 429, { "Retry-After": String(rate.retryAfterSeconds) });
+  const reaction = readReaction(await request.json().catch(() => null));
+  if (!reaction) return fail("That didn’t go through. Mind trying again?", 400);
+  try {
+    const [row] = await sql(
+      `UPDATE promises SET reactions = jsonb_set(reactions, ARRAY[$2::text], to_jsonb(GREATEST(COALESCE((reactions ->> $2::text)::int, 0) + $3::int, 0)))
+        WHERE id = $1 AND status = 'approved' RETURNING (reactions ->> $2::text)::int AS count`,
+      [reaction.id, reaction.kind, reaction.step],
+    );
+    return row ? NextResponse.json({ count: row.count }, { headers: noStore }) : fail("This promise isn’t on the grass anymore.", 404);
+  } catch (cause) {
+    console.error("reaction not saved", cause?.message);
     return fail("That didn’t go through. Mind trying again?", 500);
   }
 }
