@@ -2556,11 +2556,11 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 .promise-toss:hover img { transform: translateY(-6px) rotate(3deg); }
 
 .promise-ball { position: relative; display: block; aspect-ratio: 1; container-type: inline-size; color: #1b1204; }
-.promise-ball.is-green, .promise-ball.is-red { color: #fff3cf; }
+.promise-ball:is(.is-red, .is-purple, .is-blue, .is-green, .is-black) { color: #fff3cf; }
 /* The shadow stays on the grass when the ball jumps (promiseMotion.mjs): the artwork's own oval, drawn whole under the ball, with the one in the picture cut off. */
 .promise-ball::before { content: ""; position: absolute; left: 6.4%; top: 74.6%; width: 73.7%; height: 22.5%; border-radius: 50%; background: rgba(24,28,10,.47); }
 .promise-ball-body { position: absolute; inset: 0; }
-.promise-ball img { display: block; width: 100%; height: 100%; clip-path: circle(43.3% at 48.9% 47.8%); }
+.promise-ball img { display: block; width: 100%; height: 100%; background-size: 100%; clip-path: circle(43.3% at 48.9% 47.8%); }
 .promise-ball[data-waiting]::before, .promise-ball[data-waiting] .promise-ball-body { opacity: 0; }
 .promise-ball-names { position: absolute; left: 19%; top: 4%; width: 60%; height: 87%; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: "Oleo Script", cursive; font-weight: 700; line-height: 1.12; text-align: center; white-space: nowrap; }
 
@@ -2586,17 +2586,19 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 /* Grows with a long promise, so its start never scrolls out of sight (older browsers scroll). */
 .promise-text textarea { field-sizing: content; min-height: 66px; resize: none; font: 400 23px/1.25 "DM Serif Display", serif; }
 .promise-form ::placeholder { color: #766d5b; opacity: 1; }
-.promise-colours { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
-.promise-colours legend { float: left; margin-right: 12px; padding: 0; font-size: 15px; font-weight: 700; }
-@media (max-width: 360px) { .promise-colours legend { flex: 1 0 100%; margin: 0; } }
-.promise-form .promise-colours label { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; }
+/* 7px out, so the first ball lines up with the text and not its 48px target. */
+.promise-colours { display: grid; grid-template-columns: repeat(10, 48px); min-width: 0; margin: 6px 0 0 -7px; padding: 0; border: 0; }
+@media (max-width: 1020px) { .promise-colours { grid-template-columns: repeat(5, 48px); } }
+.promise-colours legend { padding: 0 0 0 7px; font-size: 15px; font-weight: 700; line-height: 1.2; }
+.promise-colours legend span { margin-left: 4px; font-weight: 500; color: #5b5446; }
+.promise-form .promise-colours label { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; }
 .promise-colours input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 /* The picture has a shadow at its lower left: show the ball alone, centred. */
 .promise-colours img { width: 38px; height: 38px; clip-path: circle(43% at 48.9% 47.8%); transform: translate(.4px, .8px); }
 .promise-colours label:hover { background: rgba(17,17,17,.08); }
 .promise-colours label:has(:checked) { box-shadow: inset 0 0 0 2.5px var(--ink); }
 .promise-colours label:has(:focus-visible) { outline: 3px solid #8a6828; outline-offset: 2px; }
-.promise-form .promise-text { margin-top: 14px; }
+.promise-form .promise-text { margin-top: 6px; }
 .promise-rules { margin-top: 12px; font-size: 14px; line-height: 1.4; color: #5b5446; }
 .promise-rules p { margin: 0; }
 .promise-rules ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; margin: 4px 0 0; padding-left: 18px; }
@@ -2627,10 +2629,10 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
 
 /* Reactions (PromiseReactions.jsx): an outline that turns into a small tennis ball once it's yours. */
 .promise-react { --size: 48px; display: flex; flex-wrap: wrap; gap: 10px 14px; margin-top: auto; padding-top: 22px; }
-.promise-react .is-heart { --felt: #a63824 url(/promises/ball-red.webp); --on-felt: #fff3cf; }
-.promise-react .is-thumbsUp { --felt: #265c44 url(/promises/ball-green.webp); --on-felt: #fff3cf; }
-.promise-react .is-party { --felt: #e2aa4a url(/promises/ball-gold.webp); --on-felt: #1b1204; }
-.promise-react .is-paw { --felt: #f6e6be url(/promises/ball-cream.webp); --on-felt: #1b1204; }
+.promise-react .is-heart { --felt: #a63824 url(/promises/ball-red-s.webp); --on-felt: #fff3cf; }
+.promise-react .is-thumbsUp { --felt: #265c44 url(/promises/ball-green-s.webp); --on-felt: #fff3cf; }
+.promise-react .is-party { --felt: #e2aa4a url(/promises/ball-gold-s.webp); --on-felt: #1b1204; }
+.promise-react .is-paw { --felt: #f6e6be url(/promises/ball-cream-s.webp); --on-felt: #1b1204; }
 .promise-react button { display: flex; align-items: center; gap: 8px; padding: 0; border: 0; border-radius: 26px; background: none; color: var(--ink); font: 700 17px/1 "DM Sans", sans-serif; font-variant-numeric: tabular-nums; touch-action: manipulation; }
 .promise-react button:not(.is-paw) { position: relative; } /* the paws walk across the whole note, not out of their button */
 .promise-react-ball { position: relative; width: var(--size); height: var(--size); }
@@ -2664,10 +2666,10 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
   100% { opacity: 0; transform: translate(calc(var(--x) * 52px), calc(-140px - var(--y) * 80px)) rotate(calc(var(--x) * 24deg)); }
 }
 .promise-burst.is-thumbsUp > span { width: 24px; height: 24px; margin: -12px; border-radius: 50%; background: 42% 34% / 115.4%; animation: promise-bounce 1.4s calc(var(--i) * 50ms); }
-.promise-burst.is-thumbsUp > span:nth-child(4n+1) { background-image: url(/promises/ball-gold.webp); }
-.promise-burst.is-thumbsUp > span:nth-child(4n+2) { background-image: url(/promises/ball-green.webp); }
-.promise-burst.is-thumbsUp > span:nth-child(4n+3) { background-image: url(/promises/ball-red.webp); }
-.promise-burst.is-thumbsUp > span:nth-child(4n) { background-image: url(/promises/ball-cream.webp); }
+.promise-burst.is-thumbsUp > span:nth-child(4n+1) { background-image: url(/promises/ball-gold-s.webp); }
+.promise-burst.is-thumbsUp > span:nth-child(4n+2) { background-image: url(/promises/ball-green-s.webp); }
+.promise-burst.is-thumbsUp > span:nth-child(4n+3) { background-image: url(/promises/ball-red-s.webp); }
+.promise-burst.is-thumbsUp > span:nth-child(4n) { background-image: url(/promises/ball-cream-s.webp); }
 @keyframes promise-bounce {
   0% { opacity: 0; transform: translate(0, 0) scale(.4); animation-timing-function: cubic-bezier(.1, .5, .4, 1); }
   8% { opacity: 1; }
