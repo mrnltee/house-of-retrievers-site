@@ -6,7 +6,7 @@ import { actionAdmin, backWith, Forbidden } from "../lib/admin/guard";
 import { logActivity } from "../lib/admin/log";
 import { PROMISE_STATUSES, cleanPromise, pickBall, promiseNames } from "../lib/promises.mjs";
 
-/* Promises for 2027 (admin → Promises, promises:edit). Every change refreshes the home page. */
+/* Promises for 2027 (admin → Promises, promises:edit). Every change refreshes the home page and the shared promises' own pages. */
 
 const back = (data) => `/promises?show=${PROMISE_STATUSES.includes(data.get("show")) ? data.get("show") : "pending"}`;
 const isId = (value) => /^\d{1,18}$/.test(String(value || ""));
@@ -31,6 +31,7 @@ async function review(data, ids, status) {
       const about = rows.length === 1 ? promiseNames({ furbaby: rows[0].furbaby_name, person: rows[0].person_name }) : `${rows.length} promises`;
       await logActivity(admin.email, status === "approved" ? "promise.approve" : "promise.hide", about, { promises: rows.map((r) => String(r.id)) });
       revalidatePath("/");
+      revalidatePath("/promise/[id]", "page");
     }
     await backWith(path, "ok", rows.length ? `${verb} ${rows.length} promise${rows.length === 1 ? "" : "s"}.` : "Nothing to change there.");
   });

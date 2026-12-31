@@ -1,7 +1,7 @@
 /** Rules for the 2027 promises (home page campaign, /api/promises and admin → Promises). */
 
 export const PROMISE_LIMITS = { furbaby: 16, person: 16, promise: 140 };
-/** In the order the picker shows them. A new one needs its pictures (`ball-<color>.webp`, `-s` for small), its lettering in globals.css and a migration. */
+/** In the order the picker shows them. A new one needs its pictures (`ball-<color>.webp`, `-s` for small), its lettering in `ballInk` and a migration. */
 export const BALLS = ["gold", "orange", "red", "pink", "purple", "blue", "green", "lime", "cream", "black"];
 /** The colour someone picked, or any of them when there is none (an older open tab, or a ball HoR adds by hand). */
 export const pickBall = (picked) => (BALLS.includes(picked) ? picked : BALLS[Math.floor(Math.random() * BALLS.length)]);
@@ -71,5 +71,17 @@ export function ballLines(name) {
   const longest = (lines) => Math.max(...lines.map((line) => line.length));
   return splits.reduce((best, lines) => (longest(lines) < longest(best) ? lines : best));
 }
+
+const letterSize = (length, most) => Math.min(most, 92 / Math.max(length, 4));
+
+/** The lettering on a ball, sizes in % of the ball's width: the longer the line, the smaller. The page (PromiseBall) and the shared picture (promiseCard.js) both draw it from here. */
+export function ballLettering({ furbaby, person }) {
+  const name = ballLines(furbaby || person || "You");
+  const and = furbaby && person ? `& ${person}` : "";
+  return { name, nameSize: letterSize(Math.max(...name.map((line) => line.length)), name.length > 1 ? 13 : 17), and, andSize: letterSize(and.length, 9.5) };
+}
+
+/** Cream lettering on the dark balls, near-black on the others. */
+export const ballInk = (ball) => (["red", "purple", "blue", "green", "black"].includes(ball) ? "#fff3cf" : "#1b1204");
 
 export const promiseNames = ({ furbaby, person }) => (furbaby ? `${furbaby} & ${person}` : person);

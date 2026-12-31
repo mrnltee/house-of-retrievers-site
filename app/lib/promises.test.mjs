@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { BALLS, PROMISE_IDEAS, REACTIONS, ballLines, cleanPromise, pickBall, promiseNames, publicPromise, readReaction } from "./promises.mjs";
+import { BALLS, PROMISE_IDEAS, REACTIONS, ballInk, ballLettering, ballLines, cleanPromise, pickBall, promiseNames, publicPromise, readReaction } from "./promises.mjs";
 
 const ok = { furbaby: "Mochi", person: "Ana", promise: "We’ll join our first pack walk." };
 
@@ -41,6 +41,16 @@ test("long names with a space take two even lines on the ball", () => {
   assert.deepEqual(ballLines("Bartholomew"), ["Bartholomew"]);
   assert.deepEqual(ballLines("Princess Luna"), ["Princess", "Luna"]);
   assert.deepEqual(ballLines("Sir Max A Lot"), ["Sir Max", "A Lot"]);
+});
+
+test("the lettering on a ball shrinks as the names grow, and leaves out who isn't there", () => {
+  const short = ballLettering({ furbaby: "Mochi", person: "Ana" });
+  assert.deepEqual([short.name, short.and], [["Mochi"], "& Ana"]);
+  const long = ballLettering({ furbaby: "Bartholomew", person: "Maximilian" });
+  assert.ok(long.nameSize < short.nameSize && long.andSize < short.andSize);
+  assert.deepEqual([ballLettering({ furbaby: "", person: "Ana" }).name, ballLettering({ furbaby: "", person: "Ana" }).and], [["Ana"], ""]);
+  assert.deepEqual(ballLettering({}).name, ["You"]);
+  assert.notEqual(ballInk("black"), ballInk("cream"));
 });
 
 test("a picked ball colour is kept; anything else becomes one of ours", () => {

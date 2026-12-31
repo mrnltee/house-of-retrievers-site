@@ -5,6 +5,7 @@ import { eventUrl } from "./share.mjs";
 import { QR_INK } from "./passQr.mjs";
 import { cleanEventSlug, shortEventLink } from "./eventQr.mjs";
 import { SANS_WOFF } from "./invitations/fonts.mjs";
+import { textOutline } from "./textOutline.mjs";
 
 /**
  * Draws an event's QR code (app/lib/eventQr.mjs) as SVG, and PNG through sharp. With `label`, the
@@ -13,24 +14,6 @@ import { SANS_WOFF } from "./invitations/fonts.mjs";
  */
 let sans = null;
 const font = () => (sans ??= fontkit.create(Buffer.from(SANS_WOFF, "base64")));
-
-/** One line of text as an SVG <g> of paths, centred at `cx`, fitted to `maxWidth`. */
-function textOutline(text, { size, cx, baseline, maxWidth, fill }) {
-  const f = font();
-  const run = f.layout(text);
-  const width = run.positions.reduce((sum, p) => sum + p.xAdvance, 0);
-  const scale = Math.min(size / f.unitsPerEm, maxWidth / Math.max(1, width));
-  let x = 0;
-  const parts = run.glyphs.map((glyph, i) => {
-    const pos = run.positions[i];
-    const d = glyph.path.toSVG();
-    const at = x + pos.xOffset;
-    x += pos.xAdvance;
-    return d ? `<path transform="translate(${at.toFixed(1)} ${pos.yOffset.toFixed(1)})" d="${d}"/>` : "";
-  }).join("");
-  const left = cx - (width * scale) / 2;
-  return `<g fill="${fill}" transform="translate(${left.toFixed(1)} ${baseline}) scale(${scale.toFixed(5)} ${(-scale).toFixed(5)})">${parts}</g>`;
-}
 
 const SIZE = 1000;
 const QUIET = 60;
@@ -48,7 +31,7 @@ export function eventQrSvg(slug, { label = true } = {}) {
   }
   const height = label ? SIZE + 110 : SIZE;
   const text = label
-    ? textOutline(shortEventLink(clean), { size: 40, cx: SIZE / 2, baseline: SIZE + 30, maxWidth: SIZE - QUIET * 2, fill: QR_INK })
+    ? textOutline(font(), shortEventLink(clean), { size: 40, cx: SIZE / 2, baseline: SIZE + 30, maxWidth: SIZE - QUIET * 2, fill: QR_INK })
     : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${height}" viewBox="0 0 ${SIZE} ${height}"><title>${shortEventLink(clean)}</title>`
     + `<rect width="${SIZE}" height="${height}" fill="#ffffff"/>`

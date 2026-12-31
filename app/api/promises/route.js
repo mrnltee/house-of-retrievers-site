@@ -46,6 +46,7 @@ export async function POST(request) {
     }
     const [row] = await sql("INSERT INTO promises (furbaby_name, person_name, promise, ball, status) VALUES ($1, $2, $3, $4, 'approved') RETURNING *", [value.furbaby, value.person, value.promise, ball]);
     revalidatePath("/");
+    revalidatePath("/promise/[id]", "page"); // someone may have tried this address before it had a promise
     return NextResponse.json({ promise: publicPromise(row), live: true }, { headers: noStore });
   } catch (cause) {
     console.error("promise not saved", cause?.message);

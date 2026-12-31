@@ -30,9 +30,9 @@ const recall = (key) => { try { return window.localStorage.getItem(key); } catch
 
 /**
  * The homepage. app/page.jsx (server) passes in the admin-set journey timeline settings and, while the January 2027
- * campaign is on, the approved promises. `?campaign=promises` or `?campaign=off` previews either opening on any day.
+ * campaign is on, the approved promises and the one a shared link opens at. `?campaign=promises` or `?campaign=off` previews either opening on any day.
  */
-export default function HomePage({ journeySettings, journeyStops, nextEvent = null, moreEvents = 0, campaign: campaignOn = false, promises = NO_PROMISES }) {
+export default function HomePage({ journeySettings, journeyStops, nextEvent = null, moreEvents = 0, campaign: campaignOn = false, promises = NO_PROMISES, shared = null }) {
   const [packView, setPackView] = useState("families");
   const [modalOpen, setModalOpen] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
@@ -51,10 +51,10 @@ export default function HomePage({ journeySettings, journeyStops, nextEvent = nu
     try { setMine(JSON.parse(recall(MINE_KEY))); } catch { /* not ours to read */ }
   }, []);
 
-  // The pop-up opens by itself once per browser, after the splash; never over a link to something else on the page.
+  // The pop-up opens by itself once per browser, after the splash; never over a shared promise or a link to something else on the page.
   const greet = () => {
     const { search, hash } = window.location;
-    if (!canPromise || hash || /[?&](view|supporter)=/.test(search) || recall(SEEN_KEY)) return;
+    if (!canPromise || shared || hash || /[?&](view|supporter)=/.test(search) || recall(SEEN_KEY)) return;
     remember(SEEN_KEY, "1");
     window.setTimeout(() => { if (!document.querySelector(".modal-backdrop, dialog[open]")) setPromiseOpen(true); }, 900);
   };
@@ -65,6 +65,7 @@ export default function HomePage({ journeySettings, journeyStops, nextEvent = nu
       document.getElementById("promises-title")?.focus({ preventScroll: true });
     }, 50);
   };
+  useEffect(() => { if (shared) seeBall(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.body.style.overflow = modalOpen ? "hidden" : "";
@@ -132,7 +133,7 @@ export default function HomePage({ journeySettings, journeyStops, nextEvent = nu
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} onJoin={openJoin} onSupport={() => { setMenuOpen(false); setSupportOpen(true); }} />
       <main id="main" tabIndex={-1}>
       {campaign ? <PromiseHero canPromise={canPromise} hasPromises={promises.list.length > 0 || Boolean(mine)} onPromise={() => setPromiseOpen(true)} /> : <Hero onJoin={openJoin} />}
-      {canPromise ? <PromiseGallery first={promises.list} more={promises.more} mine={mine} /> : null}
+      {canPromise ? <PromiseGallery first={promises.list} more={promises.more} mine={mine} shared={shared} onPromise={() => setPromiseOpen(true)} /> : null}
       <ComingUp event={nextEvent} more={moreEvents} />
       <PurposeStories onJoin={openJoin} onSupport={() => setSupportOpen(true)} nextEvent={nextEvent} />
       <Journey onJoin={openJoin} settings={journeySettings} stops={journeyStops} />
