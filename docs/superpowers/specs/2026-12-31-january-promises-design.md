@@ -137,6 +137,12 @@ Asked for by the owner: "add a festive 2027 head wear for the logos, the left do
   with the campaign.
 - **Ways considered:** numbers on springs (the springs turn to noise at header size) and a paper crown (the numbers get
   too small to read on phones).
+- **26 becomes 27** (asked for the same day: "make the 27, 26 first then it will morph or change to 27 once the year
+  change"). At midnight in Manila on any open page. Few people are on the site at that second, so on New Year's Day every
+  page opens with the change as well.
+- **Auld Lang Syne** ("will play later upon page load"): the home page, on New Year's Day. Not on every page, because the
+  events pages take sign-ups and payments. Played by the browser from the notes: a recording would need a licence for the
+  performance, even of an old song. It needs a stop button (WCAG 1.4.2), and browsers hold it back until a first press.
 
 ## Data
 

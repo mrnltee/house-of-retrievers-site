@@ -768,7 +768,7 @@ main:focus { outline: none; }
 .hor-dog, .hor-part { transform-box: view-box; }
 /* The 2027 headbands (LogoYear.jsx). The numbers stand above the artwork, so the logo makes room inside its own box and nothing
    around it moves. The media hub's small centred mark has room above it already. */
-html:not([data-new-year]) .logo-year { display: none; }
+html:not([data-new-year]) .logo-year, [data-new-year="26"] .logo-year-7, [data-new-year="27"] .logo-year-6 { display: none; }
 [data-new-year] :not(.media-brand) > .hor-logo > * { transform: scale(.85); transform-origin: 0 100%; }
 [data-new-year] .brand-logo-frame { overflow: visible; } /* a dozing head leans a little past its edge */
 @media (max-width: 680px) { [data-new-year] .footer-brand .hor-logo > * { transform-origin: 50% 100%; } } /* centred there */
@@ -2769,3 +2769,7 @@ main :is(.journey-story, .mission-caption p, .mission-lead, .join-grid p, .insta
   .promise-read, .promise-react-count { animation: none; }
   .promise-burst { display: none; }
 }
+
+/* The New Year's Day song's button (NewYearSong.jsx), under the phone menu, dialogs and splash. */
+.new-year-song { position: fixed; z-index: 15; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 18px 0 15px; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; background: rgba(13,13,13,.88); color: white; font: inherit; font-size: 14px; font-weight: 600; animation: fadeIn .3s both; }
+.new-year-song:hover { background: var(--brand-black); }
